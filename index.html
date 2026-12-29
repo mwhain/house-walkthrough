@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside the house</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Figtree:wght@400;500;600&display=swap');
+/* palette from the kitchen: cabinet wood, tablecloth red, wallpaper cream, dish-towel teal */
+:root{color-scheme:dark;--wood:#2b1710;--wood2:#452619;--cream:#f3ecdc;--red:#b3262f;--teal:#5fd0b8;--line:#7b5440}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{height:100%}
+body{margin:0;background:var(--wood);color:var(--cream);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:8px;background:var(--wood2);padding:0 14px;font-weight:600}
+button[aria-pressed=true]{background:var(--cream);color:var(--wood)}button.go{background:var(--red);color:#fff}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#v{position:fixed;inset:0;touch-action:none}#v canvas{display:block}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#sit{position:fixed;left:50%;bottom:136px;transform:translateX(-50%);padding:10px 18px;border:0;border-radius:10px;background:#f6efe2;color:#2a1610;font:600 16px/1.2 inherit;font-family:inherit;box-shadow:0 2px 12px #0006;cursor:pointer;z-index:5}#sit[hidden]{display:none}</style></head><body>
+<div id="v" tabindex="0" role="application" aria-label="3D view of the house. Click, then move the mouse to look, or drag. W A S D or arrow keys to walk."></div>
+<style>
+#top{position:fixed;left:12px;right:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}#top>*{pointer-events:auto}
+#top h1{font:700 22px/1 'Zilla Slab',Georgia,serif;margin:0 6px 0 0;padding:11px 14px;background:var(--wood);border-radius:8px}.set{display:flex;gap:2px;background:var(--wood);border-radius:10px;padding:2px}
+#right{margin-left:auto;display:flex;gap:8px}
+#tools{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:2px;background:var(--wood);padding:4px;border-radius:12px}
+#hint{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);max-width:min(560px,92vw);text-align:center;background:#1a0d08d9;padding:8px 14px;border-radius:8px;font-size:15px;pointer-events:none}#hint:empty{display:none}
+#dot{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #0008,inset 0 0 0 1px #0008;pointer-events:none;display:none}.locked #dot{display:block}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--wood);text-align:center;padding:20px}#load b{font:700 clamp(32px,6vw,52px)/1.05 'Zilla Slab',Georgia,serif}#bar{width:min(320px,70vw);height:8px;border-radius:4px;background:var(--wood2);overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--teal)}
+.lab{position:fixed;left:0;top:0;transform-origin:0 0;padding:3px 9px;background:var(--red);color:#fff;border-radius:6px;font-size:13px;font-weight:600;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis;min-height:26px;line-height:20px}
+.lab.wall{background:#17695a}
+#pad{position:fixed;left:16px;bottom:84px;width:112px;height:112px;border-radius:50%;background:#0005;border:2px solid #fff6;display:none;touch-action:none}#pad i{position:absolute;left:36px;top:36px;width:36px;height:36px;border-radius:50%;background:#fffb}
+@media(pointer:coarse){#pad{display:block}}
+@media(max-width:640px){#top h1{display:none}#tools button{padding:0 11px}}
+</style>
+<div id="top"><h1>Inside the house</h1><div class="set" id="floors" role="group" aria-label="Floor"><button data-f="up">Upstairs</button><button data-f="first" aria-pressed="true">First floor</button><button data-f="down">Basement</button><button data-f="out" aria-pressed="false">Outside</button></div><div class="set" id="yrs" role="group" aria-label="Year"><button data-y="40" aria-pressed="false">1940s</button><button data-y="50" aria-pressed="false">1950s</button><button data-y="65" aria-pressed="false">1960s</button><button data-y="75" aria-pressed="false">1970s</button><button data-y="80" aria-pressed="true">1980</button><button data-y="88" aria-pressed="false">1988</button></div><div class="set" id="sea" role="group" aria-label="Season"><button data-s="summer" aria-pressed="true">Summer</button><button data-s="fall" aria-pressed="false">Fall</button><button data-s="winter" aria-pressed="false">Winter</button></div><div class="set" id="xm" hidden><button aria-pressed="true">Christmas</button></div><div class="set" id="cars"><button aria-pressed="true">Cars</button></div><div class="set" id="tod" role="group" aria-label="Time of day"><button data-k="day" aria-pressed="true">Day</button><button data-k="evening" aria-pressed="false">Evening</button><button data-k="night" aria-pressed="false">Night</button></div><div id="right"><button id="vr" hidden>Enter VR</button><button id="lst">Notes <span id="n">0</span></button></div></div>
+<div id="pad" aria-hidden="true"><i></i></div><div id="hint" role="status"></div>
+<div id="tools" role="group" aria-label="Tool"><button data-t="walk" aria-pressed="true">Walk</button><button data-t="note">Point out</button><button data-t="wall">Draw a wall</button></div>
+<style>
+.pane{position:fixed;right:12px;top:68px;bottom:78px;width:min(380px,calc(100vw - 24px));background:var(--wood);border-radius:12px;padding:16px;overflow:auto;display:none;box-shadow:0 8px 40px #000a}.pane.on{display:block}
+.pane h2{font:700 24px/1.1 'Zilla Slab',Georgia,serif;margin:0 0 12px}.pane label,.pane .q{display:block;font-weight:600;margin:14px 0 6px}.pane textarea,.pane input[type=text]{width:100%;background:#fff;color:#1d0f09;border:0;border-radius:8px;padding:10px 12px;font-size:16px}.pane textarea{min-height:110px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips label{margin:0;font-weight:500}.chips input{position:absolute;opacity:0}.chips span{display:block;padding:9px 13px;min-height:44px;background:var(--wood2);border-radius:8px;cursor:pointer}.chips input:checked+span{background:var(--cream);color:var(--wood);font-weight:600}.chips input:focus-visible+span{outline:3px solid var(--teal)}
+.act{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}.act .go{flex:1}#ed .act{position:sticky;bottom:-16px;margin:18px -16px -16px;padding:12px 16px 16px;background:var(--wood)}body:has(.pane.on) #hint{display:none}
+#items h3{font:700 20px/1.1 'Zilla Slab',Georgia,serif;margin:18px 0 10px}#items article{border-top:1px solid var(--line);padding:12px 0}#items p{margin:0 0 8px;overflow-wrap:anywhere;white-space:pre-wrap}#items small{font-size:13px;opacity:.85;display:block;margin-bottom:4px}#items button{margin-right:6px}
+#state{font-size:14px;opacity:.9;margin:12px 0 0}
+</style>
+<form class="pane" id="ed"><h2 id="edh">What’s here?</h2>
+<div id="kinds"><div class="q">This is about</div><div class="chips" id="kc"></div></div>
+<label for="tx">Tell me about it</label><textarea id="tx" placeholder="My bed was here, headboard on this wall. Brown carpet."></textarea>
+<div class="q">When was it like this?</div><div class="chips" id="ec"></div>
+<label for="yr">Exact years, if you know them</label><input type="text" id="yr" placeholder="1978 to 1985" autocomplete="off">
+<div class="act"><button class="go" type="submit">Save</button><button type="button" id="cx">Cancel</button><button type="button" id="del" hidden>Delete</button></div></form>
+<section class="pane" id="ls"><h2>Your notes</h2><div id="items"></div><p id="state"></p><div class="act"><button id="lsx">Close</button></div></section>
+<div id="load"><b>Inside the house</b><span id="lt">Loading the rooms</span><div id="bar"><i></i></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="walk.js"></script>
+</body></html>
