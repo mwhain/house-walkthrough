@@ -1,6 +1,6 @@
 // Christmas, by the years, from the family's slides, prints and movies. Nothing here is baked in: it goes up over the finished rooms and comes down again.
 import * as T from 'three';
-import{paintBoard}from './santaboard.js?v=b7c3051d';
+import{paintBoard}from './santaboard.js?v=b4cace74';
 const{PI,sin,cos,max,min,abs,sqrt,hypot,atan2}=Math,mix=(a,b,t)=>a+(b-a)*t;
 export function makeXmas({S,V,env,nightK,dayTint,shine=5}){
   let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647,U=(a,b)=>a+(b-a)*rn(),pick=a=>a[(rn()*a.length)|0];
@@ -93,8 +93,12 @@ export function makeXmas({S,V,env,nightK,dayTint,shine=5}){
   //  ceramic tree: dark green glaze, rows of little plastic bulbs, light inside
   function ceramic(x,y,z,s=1){at(x,y,z,0,s,()=>{put(lathe([[0,0],[.36,0],[.38,.03],[.34,.09],[.22,.14],[.20,.20],[0,.20]],28),'#5a3c22',0,0,0,{shine:1});const n=72,g=new T.LatheGeometry([...Array(57)].map((_,i)=>{const t=i/56,k=(t*7)%1;return new T.Vector2(max(.004,(1-t)*.47*(1.08-.30*k)+.012),.17+t*1.18)}),n),P=g.attributes.position;for(let i=0;i<P.count;i++){const X=P.getX(i),Y=P.getY(i),Z=P.getZ(i),a=atan2(Z,X),r=hypot(X,Z),t=(Y-.17)/1.18,b=1+.12*(1-((t*7)%1))*abs(sin(a*(9-t*5)));P.setX(i,X*b);P.setZ(i,Z*b)}g.computeVertexNormals();put(g,'#0f4a2a',0,0,0,{shine:1});for(let j=0;j<7;j++){const t=(j+.10)/7,m=max(3,Math.round(13*(1-t))),r=(1-t)*.47*1.13+.016;for(let i=0;i<m;i++){const a=i/m*6.283+j*.4,c=C7[(i*2+j)%5];put(cyl(.006,.017,.05,6),c,r*cos(a),r*sin(a),.185+t*1.18+.02,{k:'bulb',r:[0,0,0]});glow(wp(r*cos(a),r*sin(a),.21+t*1.18),c,.17)}}put(starG(5,.085,.036,.02),'#ffe9a0',0,0,1.42,{k:'bulb'});glow(wp(0,0,1.42),'#ffdf8a',.5)})}
   function foiltree(x,y,z,h,pot='#b0141e'){put(cyl(.10,.13,.16,14),pot,x,y,z+.08);for(let i=0;i<9;i++){const t=i/9;put(new T.ConeGeometry((1-t)*h*.27+.02,h*.19,18,1,true),'#e6e9ee',x,y,z+.16+t*h*.84+h*.05,{k:'foil',r:[0,i,0]})}for(let i=0;i<150;i++){const t=rn(),a=U(0,6.3),r=(1-t)*h*.27;seg(wp(x+r*cos(a),y+r*sin(a),z+.16+t*h*.9),wp(x+r*1.28*cos(a+.1),y+r*1.28*sin(a+.1),z+.13+t*h*.9),'#eef1f6',U(.6,1.5))}}
-  // the gold piece that hung from the ceiling in the prints: a ribbed brass ball with a spray of thin gold strips
-  function spray(x,y,z){put(cyl(.012,.012,.42,6),'#8c6a2a',x,y,z+.62);put(lathe([[0,.34],[.10,.33],[.13,.25],[.27,.18],[.35,0],[.27,-.18],[.10,-.27],[0,-.28]],26),'#e0a63a',x,y,z,{k:'foil'});for(let i=0;i<16;i++)put(new T.TorusGeometry(.30,.012,5,20),'#f2c65a',x,y,z,{r:[0,i*PI/16,0],s:[1.12,.82,1],k:'foil'});for(let i=0;i<120;i++){const a=i*2.4,d=U(-.42,.18),L=U(.75,1.25),p=wp(x+.28*cos(a),y+.28*sin(a),z+.02),q=wp(x+(.28+L*.55)*cos(a),y+(.28+L*.55)*sin(a),z+.02+L*.55*sin(d)+.08),w=wp(x+(.28+L)*cos(a),y+(.28+L)*sin(a),z+L*sin(d)*1.1-.10);seg(p,q,'#d9a13a',U(.7,1.7));seg(q,w,'#d9a13a',U(.5,1.4))}}
+  // the hanging pieces: a foil heart with strands that come over the top and hang straight down, close in (his note)
+  function droop(x,y,z,o){put(cyl(.010,.010,HANG-z-.2,5),'#8c6a2a',x,y,(HANG+z+.2)/2);
+    if(o.ball){put(lathe([[0,.34],[.10,.33],[.13,.25],[.27,.18],[.33,0],[.26,-.18],[.10,-.27],[0,-.28]],26),o.ball,x,y,z,{k:'foil'});for(let i=0;i<16;i++)put(new T.TorusGeometry(.285,.011,5,20),o.c[0],x,y,z,{r:[0,i*PI/16,0],s:[1.12,.82,1],k:'foil'})}
+    else for(let i=0;i<12;i++)put(new T.CircleGeometry(.20,14),o.c[i%o.c.length],x,y,z+.06,{r:[0,i*PI/12,0],k:'foil',s:[1,.9,1]});
+    for(let i=0;i<o.n;i++){const a=i*2.39996,R=o.R*U(.72,1.05),L=U(o.L[0],o.L[1])*(i%5?1:.7),z0=z+U(-.02,.20),r0=.12,P=[],W=[],w=o.w*U(.8,1.2),tw=U(0,6);for(let k=0;k<=9;k++){const t=k/9,q=min(1,t*2.6),r=r0+(R-r0)*sin(q*PI/2)**.8,h=z0+.10*sin(q*PI)-L*max(0,(t-.16)/.84)**1.15,b=a+.05*sin(tw+t*5);P.push([x+r*cos(b),y+r*sin(b),h]);const c=cos(tw+t*4.5),d=sin(tw+t*4.5);W.push([-sin(b)*c*w,cos(b)*c*w,d*w*.4])}strip(P,W,o.c[i%o.c.length],{k:'foil',flat:0})}}
+  const spray=(x,y,z)=>droop(x,y,z,{ball:'#e0a63a',c:['#f2c65a','#e2ab3c','#d9a13a'],R:.46,L:[.75,1.15],n:110,w:.011});
   // a ball of foil fins, silver with red
   function finball(x,y,z,R,c1='#dfe3e8',c2='#c4141f'){put(cyl(.01,.01,.5,5),'#999',x,y,z+R+.2);for(let i=0;i<20;i++)put(new T.CircleGeometry(R,18),i%2?c1:c2,x,y,z,{r:[0,i*PI/20,0],k:'foil',s:[1,i%2?1:1.12,1]});put(lathe([[0,0],[.05,-.03],[.02,-.32],[0,-.36]],8),c1,x,y,z-R*1.1,{k:'foil'})}
   // the pull-down kind: a flat bundle of foil strips around a wire. Pull the wire and the strips bow out. prof: how far out they stand, top to bottom
@@ -102,7 +106,7 @@ export function makeXmas({S,V,env,nightK,dayTint,shine=5}){
     for(const q of[top,z-h/2])put(cyl(.085,.085,.035,16),cols[0],x,y,q,{k:'foil'});
     for(let L=0;L<(o.layers||1);L++){const f=1-.34*L,N=L?(n*.7|0):n;for(let i=0;i<N;i++){const a0=(i+L*.5)/N*2*PI,c=cols[i%cols.length],P=[],W=[],w=PI*R*f/N*.80;for(let k=0;k<=m;k++){const t=k/m,e=.075+(R*f-.075)*prof(t),a=a0+(o.twist||0)*t,b=min(w,PI*e/N*.98+.004);P.push([x+e*cos(a),y+e*sin(a),top-t*h]);W.push([-sin(a)*b,cos(a)*b,.10*b*(i%2?1:-1)])}strip(P,W,c,{k:'foil',flat:0})}}
     if(o.tassel){for(let i=0;i<34;i++){const a=i*2.4,q=U(.02,.09);seg(wp(x,y,z-h/2),wp(x+q*cos(a),y+q*sin(a),z-h/2-U(.34,.48)),o.tassel,U(.8,1.6))}}}
-  const redpull=(x,y,z=10.15)=>pulldown(x,y,z,1.02,.60,30,['#c8101c','#d81a26'],t=>sin(PI*t)**.62,{layers:2});
+  const redpull=(x,y,z=10.42)=>droop(x,y,z,{c:['#c8101c','#d81a26','#a80d18'],R:.36,L:[.42,.68],n:84,w:.013});
   // the gold and silver one: a wide flat tier over a smaller one
   const goldpull=(x,y,z=10.02)=>pulldown(x,y,z,1.30,.68,28,['#e2ab3c','#dfe3e8'],t=>t<.46?sin(PI*t/.46)**.55:.56*sin(PI*(t-.46)/.54)**.7+.02,{layers:1,twist:.5,tassel:'#e6c35a'});
   function bell(x,y,z,s,c,o={}){at(x,y,z,0,s,()=>{const k=o.foil?'foil':undefined;put(lathe([[0,.62],[.12,.60],[.20,.50],[.25,.28],[.33,.10],[.42,0],[.40,-.02],[.30,.06],[.20,.26],[0,.40]],o.foil?30:22),c,0,0,0,{k,shine:!o.foil});if(o.honey)for(let i=0;i<26;i++){const g=new T.Shape();g.moveTo(0,.62);g.quadraticCurveTo(.22,.56,.25,.28);g.quadraticCurveTo(.30,.08,.44,0);g.lineTo(0,.0);put(new T.ShapeGeometry(g,6),c,0,0,0,{r:[0,i*PI/13,0]})}put(ball(.075,10,8),o.clap||'#d9b04a',0,0,-.05,{k});put(cyl(.012,.012,.5,5),'#8b7b5a',0,0,.86)});if(o.bow)bow(x,y,z+s*.62,s*1.1,o.bow)}
