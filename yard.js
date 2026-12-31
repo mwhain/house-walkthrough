@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 export async function makeYard(H){   // H: things shared with the house page
-  const{S,V,bytes,tex,nightMix,dayTint,nightK,env,r,solids}=H,P=await(await fetch('yard.json?v=b4cace74')).json();let got=0;const cb=n=>{got+=n;H.progress(Math.min(99,Math.round(got/P.total*100)))};
+  const{S,V,bytes,tex,nightMix,dayTint,nightK,env,r,solids}=H,P=await(await fetch('yard.json?v=de37e953')).json();let got=0;const cb=n=>{got+=n;H.progress(Math.min(99,Math.round(got/P.total*100)))};
   const F=['yard.glb','ymask.png','ymask2.png','ggrass.jpg','gtar.jpg','gsoil.jpg','gwood.jpg','lblade.png','yground.bin','imp-maple.png','imp-oak.png','imp-pine.png','yground80.bin','imp-brush.png'],B=await Promise.all(F.map(f=>bytes(f,cb)));
   const rep={set:{wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping}},flat={flip:true,set:{colorSpace:T.NoColorSpace,generateMipmaps:false,minFilter:T.LinearFilter}},g=await new GLTFLoader().parseAsync(await B[0].arrayBuffer(),'');
   const[m1,m2]=[await tex(B[1],{...flat,flip:false}),await tex(B[2],{...flat,flip:false})],[tG,tT,tS,tW]=await Promise.all([3,4,5,6].map(i=>tex(B[i],rep))),blade=await tex(B[7],{}),imp={maple:await tex(B[9],{}),oak:await tex(B[10],{}),pine:await tex(B[11],{})};
