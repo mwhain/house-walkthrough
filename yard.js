@@ -3,7 +3,7 @@ import{outDepth}from'./depth.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 export async function makeYard(H){   // H: things shared with the house page
-  const{S,V,bytes,tex,nightMix,dayTint,nightK,env,r,solids}=H,P=await(await fetch('yard.json?v=f37bb16b')).json();let got=0;const cb=n=>{got+=n;H.progress(Math.min(99,Math.round(got/P.total*100)))};
+  const{S,V,bytes,tex,nightMix,dayTint,nightK,env,r,solids}=H,P=await(await fetch('yard.json?v=c356dcee')).json();let got=0;const cb=n=>{got+=n;H.progress(Math.min(99,Math.round(got/P.total*100)))};
   const F=['yard.glb','ymask.png','ymask2.png','ggrass.jpg','gtar.jpg','gsoil.jpg','gwood.jpg','lblade.png','yground.bin','imp-maple.png','imp-oak.png','imp-pine.png','yground80.bin','imp-brush.png'],B=await Promise.all(F.map(f=>bytes(f,cb)));
   const rep={set:{wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping}},flat={flip:true,set:{colorSpace:T.NoColorSpace,generateMipmaps:false,minFilter:T.LinearFilter}},g=await new GLTFLoader().parseAsync(await B[0].arrayBuffer(),'');
   // Things the slides and the survey put somewhere else: cut them out of the big file, or move them, and bring in the new pieces
@@ -143,7 +143,7 @@ else{a=a<O[0]?a+N[0]-O[0]:a>O[1]?a+N[1]-O[1]:N[0]+(a-O[0])*(N[1]-N[0])/(O[1]-O[0
   const gm=new T.ShaderMaterial({uniforms:Object.assign(gu,{fall:sea.fall}),side:T.DoubleSide,alphaToCoverage:true,vertexShader:`attribute vec4 off;uniform vec2 eye;uniform float R,lk,lnk,nightK,flood,fK;uniform sampler2D fMap;uniform vec4 grid,core;uniform vec3 dayTint;uniform sampler2D hgt,msk,lm,ln;varying vec2 vU;varying vec3 vL;
     bool inb(vec2 p,float a,float b,float c,float d){return p.x>a&&p.x<b&&p.y>c&&p.y<d;}
     void main(){vU=uv;vec2 p=mod(off.xy*R-eye+R*.5,R)-R*.5+eye;vec2 c=vec2((p.x-core.x)/(core.y-core.x),(p.y-core.z)/(core.w-core.z));vec3 m=texture2D(msk,c).rgb;float d=length(p-eye),s=smoothstep(R*.5,R*.34,d)*(1.-step(.22,max(m.r,max(m.g,m.b))));
-      if(inb(p,-16.2,16.2,-13.03,13.03)||inb(p,-22.5,-15.9,-5.9,13.23)||inb(p,-3.4,4.2,-19.13,-12.4)||inb(p,-44.4,-15.,84.,98.)||inb(p,-22.,2.3,-22.6,-19.2)||inb(p,-27.2,-16.8,100.8,109.2)||inb(p,20.1,30.,-28.,-24.)||c.x<0.||c.x>1.||c.y<0.||c.y>1.)s=0.;if(inb(p,6.4,13.4,12.4,17.63)||inb(p,-15.5,.4,93.,110.4)||inb(p,-44.,-14.2,97.5,113.))s=0.;
+      if(inb(p,-16.2,16.2,-13.03,13.03)||inb(p,-23.3,-15.9,-6.5,13.05)||inb(p,-3.4,4.2,-19.13,-12.4)||inb(p,-44.4,-15.,84.,98.)||inb(p,-22.,2.3,-22.6,-19.2)||inb(p,-27.2,-16.8,100.8,109.2)||inb(p,20.1,30.,-28.,-24.)||c.x<0.||c.x>1.||c.y<0.||c.y>1.)s=0.;if(inb(p,6.4,13.4,12.4,17.63)||inb(p,-15.5,.4,93.,110.4)||inb(p,-44.,-14.2,97.5,113.))s=0.;
       float z=texture2D(hgt,vec2((p.x-grid.x+.5)/grid.z,(p.y-grid.y+.5)/grid.w)).r,a=off.z*6.283,h=(.13+.15*off.w)*s,w=.55*s;vec3 q=vec3(position.x*w,position.y*h,position.z*w);q.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*q.xz;
       vL=(texture2D(lm,vec2(c.x,1.-c.y)).rgb*lk*dayTint+texture2D(ln,vec2(c.x,1.-c.y)).rgb*lnk*nightK+dot(texture2D(fMap,vec2(c.x,1.-c.y)).rgb,vec3(.34))*vec3(1.05,1.,.86)*fK*.32*flood)*(.8+.45*off.w)*mix(.72,1.12,position.y);gl_Position=projectionMatrix*viewMatrix*vec4(q+vec3(p.x,z-.015,-p.y),1.);}`,
     fragmentShader:`uniform sampler2D map;uniform float fall;varying vec2 vU;varying vec3 vL;void main(){vec4 t=texture2D(map,vU);if(t.a<.4)discard;gl_FragColor=vec4(t.rgb*vL*mix(vec3(1.62,1.52,1.42),vec3(2.15,1.5,1.15),fall),t.a);

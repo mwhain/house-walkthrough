@@ -1,6 +1,6 @@
 // Christmas, by the years, from the family's slides, prints and movies. Nothing here is baked in: it goes up over the finished rooms and comes down again.
 import * as T from 'three';
-import{paintBoard}from './santaboard.js?v=f37bb16b';
+import{paintBoard}from './santaboard.js?v=c356dcee';
 const{PI,sin,cos,max,min,abs,sqrt,hypot,atan2}=Math,mix=(a,b,t)=>a+(b-a)*t;
 export function makeXmas({S,V,env,nightK,dayTint,shine=5}){
   let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647,U=(a,b)=>a+(b-a)*rn(),pick=a=>a[(rn()*a.length)|0];
@@ -190,15 +190,15 @@ export function makeXmas({S,V,env,nightK,dayTint,shine=5}){
   function redball(x,y,z){const o=area=='out';put(cyl(.09,.13,.10,12),'#f3efe6',x,y,z+.05);put(ball(.21,18,14),'#ff3a14',x,y,z+.29,{k:o?'obulb':'bulb'});glow(wp(x,y,z+.29),'#ff4a1a',o?3.0:1.5)}
   /* ---------- outside ---------- */
   const EV=[[-17.0,-14.57,13.15],[-6,-14.57,13.15],[6,-14.57,13.15],[17.0,-14.57,13.15]],WARM=['#ffb21f','#ff3a1a','#ffb21f','#ff7a1a','#35c24a','#ff3a1a'],COOL=['#2f74ff','#e9f2ff','#35c24a','#2f74ff','#ffb21f'];
-  const eaves=(cs,cs2,car=true,o={})=>{string(EV,.95,cs,{s:1.35,...o});if(car)string([[-37.5,-6.68,8.10],[-26.8,-6.68,10.08],[-16.05,-6.68,12.07]],1.05,cs2,{s:1.35,...o})};
+  const eaves=(cs,cs2,car=true,o={})=>{string(EV,.95,cs,{s:1.35,...o});if(car)string([[-34.7,-6.88,7.50],[-25.4,-6.88,9.34],[-16.05,-6.88,11.20]],1.05,cs2,{s:1.35,...o})};
   // the bulbs color the bricks and the snow under them, as in the night slide
-  const washes=(cs,car)=>{for(let i=0;i<13;i++){const x=-15.4+i*2.57;G.wash.push([[x,-12.93,11.4],[0,-1,0],8.5,cs[i%cs.length],1.0])}for(let i=0;i<7;i++)G.wash.push([[-14+i*4.7,-18.2,3.0-(i%2)*.0],[0,-.35,1],7,cs[(i*2+1)%cs.length],.55]);if(car)for(let i=0;i<5;i++)G.wash.push([[-35+i*4,-6.45,8.3+i*.74],[0,-1,0],6,car[i%car.length],.7])};
+  const washes=(cs,car)=>{for(let i=0;i<13;i++){const x=-15.4+i*2.57;G.wash.push([[x,-12.93,11.4],[0,-1,0],8.5,cs[i%cs.length],1.0])}for(let i=0;i<7;i++)G.wash.push([[-14+i*4.7,-18.2,3.0-(i%2)*.0],[0,-.35,1],7,cs[(i*2+1)%cs.length],.55]);if(car)for(let i=0;i<5;i++)G.wash.push([[-33+i*3.7,-6.65,7.6+i*.73],[0,-1,0],6,car[i%car.length],.7])};
   const hood=(rib)=>{for(const s of[-1,1])greens([[.4+s*2.55,-13.03,7.5],[.4+s*2.55,-14.03,8.3],[.4+s*2.55,-15.23,9.6],[.4+s*2.6,-16.13,10.1]],.36,{ribbon:rib});greens([[.4-2.6,-16.28,10.1],[.4-1.3,-16.28,11.1],[.4,-16.28,12.2],[.4+1.3,-16.28,11.1],[.4+2.6,-16.28,10.1]],.30,{ribbon:rib})};
   const post=(gr,lit)=>{const x=-29.5,y=-55.5,z=gr(x,y);greens([[x,y,z+.4],[x,y,z+2],[x,y,z+4],[x,y,z+5.7]],.34,{ribbon:lit?0:'#c4141f',vert:1});if(lit){const P=[];for(let i=0;i<=60;i++){const a=i*.62;P.push([x+.30*cos(a),y+.30*sin(a),z+.5+i/60*5.4])}string(P,.42,C7,{s:.9,g:1.0})}bow(x,y-.38,z+5.6,1.9,'#d0121e')};
   // the light-up Santa on the covered porch, beside the kitchen door
   function porchSanta(x=-16.75,y=-.62){santa(x,y,2.81,-PI/2,1.05)}
   // the wooden Santa on the back wall of the carport: painted boards, no lights
-  function board(){const x=-29.4,y=13.42,z=5.15;put(box(8.3,.10,6.2),'#8f7a55',x,y+.06,z);put(new T.PlaneGeometry(8.2,6.12),'#ffffff',x,y,z,{map:BOARD(),k:'wood'})}
+  function board(){const x=-28.2,y=12.05,z=4.35;put(box(8.3,.10,6.2),'#8f7a55',x,y+.06,z);put(new T.PlaneGeometry(8.2,6.12),'#ffffff',x,y,z,{map:BOARD(),k:'wood'})}
   const shrub=(gr,cs)=>{for(const[a,b]of[[-15,-4.6],[5.4,15]]){const P=[];for(let i=0;i<=10;i++){const x=mix(a,b,i/10);P.push([x,-16.75+.12*sin(i*2),gr(x,-16.7)+1.5+.18*sin(i*1.7)])}string(P,.6,cs,{s:1.0,g:1.0,up:1})}};
   const win=f=>{for(const x of[-8.18,-5.30,7.73,10.61])f(x,-12.63,5.95);for(const x of[-6.6,7.2])f(x,-12.90,15.19)};
   const OUT={

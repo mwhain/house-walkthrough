@@ -14,9 +14,40 @@ function dormer(x,y,z,mat,c){const r=x-c,a=abs(r),s=sign(y),Y=abs(y),o=Y-11.62;l
     if(mat=='yclapd'||a>1.9)zz=z<15.05?14.2:z<15.21?14.64:z<17.9?14.64+(z-15.2)*(18.24-14.64)/2.85:z<18.1?18.24:near(z,18.55)?(a>1.9?19.0:18.6):20.18-.538*abs(X-c);
     else zz=z<15.2?14.39+(z-14.9)*.25/.3:z<=18.055?14.64+(z-15.2)*3.6/2.85:18.24+(z-18.05)*.36/.3}
   return[X,s*yy,zz]}
-const FRONT=/^(fh|sd40|tre|dfront|df40|mb50)$/,BACK=/^(dback|hood|lt65|sglass|sun|vgv_lsmall|xst_\w+|lampa|lampb|tre)$/,SIDE=/^(pc|p50|pot|ironp|fib|gnp|vgp_lannual|wpn)$/,BODY=/^(ext|shut|fw|fw40|pane|rf40)$/;
+// The side porch and carport, where seven pictures put them (the same rules as build/yard/port.py: change both). White edge of the roof 11.48 high at the house, falling .199 a foot, y -6.7 to 12.6, out to x -34.7;
+// porch front y -6.4, outer edge x -23.1; low wall x -33.75 with four posts. The cars stand in the middle of the bay.
+const run=(b,s)=>v=>{if(v<=b[0])return s[0]+v-b[0];for(let i=1;i<b.length;i++)if(v<=b[i])return s[i-1]+(v-b[i-1])/(b[i]-b[i-1])*(s[i]-s[i-1]);return s[s.length-1]+v-b[b.length-1]},cl=v=>min(1,max(0,v));
+const ZO=x=>12.35+.185714*(x+16),ZN=x=>11.48+.199*(x+15.96),RX=run([-37.4,-36.85,-29.5,-22.05,-16.15],[-34.65,-33.75,-29.1,-22.6,-16.15]),PX=x=>x<-21.1?x-.9:x<-19.9?x-.75*(-19.9-x):x,LY=run([-6.1,-1.2,3.7,8.7,13.6],[-6,-.7,4.65,9.95,10.55]),PY=run([-3.95,5.2,8.05],[-6.4,4.7,7.33]),PB=run([-34.8,-31.9,-27.1,-22.3],[-33.2,-30.5,-27.1,-23.3]);
+const tie=(z,x,X,lo,n=lo)=>{const hi=ZO(x)-.8,t=cl((z-lo)/(hi-lo));return z+(n-lo)*(1-t)+(ZN(X)-ZO(x))*t},PO=[-6.1,-1.2,3.7,8.7,13.6],PN=[-6,-.7,4.65,9.95,9.95];
+function port(n,m,x,y,z){let X;
+  if(n=='fib'){X=RX(x);return[X,y<0?-6.7:12.6,z+ZN(X)-ZO(x)]}
+  if(/^car(65|80|88)$/.test(n))return x>-33.6&&x<-26&&y>-6&&y<13?[x+1.45,n=='car65'?y-.8:y,z]:null;
+  if(n=='pic')return[x+1.4,y,z];
+  if(n=='f80')return x>-19.5&&x<-15.8&&y>3.3&&y<5.6?[x,y-.55,z]:null;   // the iron chair, off the edge of the porch floor
+  if(x>-15.85||y>17||x<-38)return null;const low=x<-36;
+  if(n=='ironp'||n=='pc'){
+    if(m=='ytrim'){X=RX(x);const i=Math.round((y+6.2)/(20.6/14)),c=-6.2+i*20.6/14;return[X,abs(abs(y-c)-.07)<.006?-6.55+1.905*Math.round(i*10/14)+(y>c?.07:-.07):y<0?y-.2:y-2.08,z+ZN(X)-ZO(x)]}   // eleven rafters, not fifteen
+    if(low){if(m!='yiron')return[x+3.1,y<0?y+1.05:y-3.5,z];let k=0;for(let i=1;i<5;i++)if(abs(y-PO[i])<abs(y-PO[k]))k=i;return[x+3.1,y-PO[k]+PN[k],tie(z,x,x+3.1,2.4,k?2.4:.55)]}
+    if(m=='yterra')return null;
+    if(m=='yhose')return[x-.9,y-.67,z-.77*cl(z/2)];
+    if(m=='yiron'){if(y>12.4){if(x>-19)return[-17.6,12.6,2.5];X=x-.8;return[X,y-.67,tie(z,x,X,3.42,2.65)]}
+      if(abs(y-8.2)<.1)return[x-.6,y-.8,tie(z,x,x-.6,.12)];
+      X=PX(x);return[X,y<-3.6?y-2.43:x<-21.9?(y<3.36?-6.28+(y+3.85)*.887:y<4.5?y-3.25:y):PY(y),tie(z,x,X,5.6)]}
+    return y>12.3?[PX(x),y-.67,z>.3?z-.77:z]:[PX(x),PY(y),z]}
+  if(n=='wpn'){if(low)return[x+3.1,LY(y),tie(z,x,x+3.1,2.6)];
+    if(y>13.3){if(x<-22.265){X=PB(x);return[X,y-1.4,tie(z,x,X,0)]}X=PX(x);return[X,y-.67,tie(z,x,X,3.46,2.69)]}
+    X=PX(x);return[X,y-2.45,tie(z,x,X,2.73)]}
+  if(low)return[x+3.1,LY(y),z];                                       // flowers and their boxes, on the low wall and on the back wall of the porch
+  if(y>12.3&&z>3)return[PX(x),y-.67,z-.77];
+  return y>5.2?[x,y-.67*cl((y-5.2)/7.3),z]:null}
+const PORT=/^(pc|ironp|fib|wpn|pot|pic|f80|car65|car80|car88|vgp_lannual)$/;
+// The chimney comes up through the back slope, 16 inches wide, and ends less than a foot above the ridge
+const chimney=(m,x,y,z)=>{const k=m=='ybrick'?[.744,.778]:m=='yconc'?[.62,.647]:[.644,.644];return[-2.87+(x+3.4)*k[0],5.65+(y-.5)*k[1],m=='ybrick'?(z<21?17.5:22.75):m=='yconc'?(z<24.3?22.75:22.84):z<24.8?22.84:23.45]};
+const FRONT=/^(fh|sd40|tre|dfront|df40|mb50)$/,BACK=/^(dback|hood|lt65|sglass|sun|vgv_lsmall|xst_\w+|lampa|lampb|tre)$/,SIDE=/^(p50|gnp)$/,BODY=/^(ext|shut|fw|fw40|pane|rf40)$/;
 function move(n,mat,x,y,z){
   if(n=='dor'||n=='paned'){const c=DOR.find(c=>abs(x-c)<3.1);return c!=null&&abs(y)<12.6?dormer(x,y,z,mat,c):null}
+  if(PORT.test(n))return port(n,mat,x,y,z);
+  if(n=='ext'&&x>-4.6&&x<-2.2&&y>-.7&&y<1.7&&z>19&&/^(ybrick|yconc|yterra)$/.test(mat))return chimney(mat,x,y,z);
   if(FRONT.test(n)&&y<-12.5)return[x,y+S,z];
   if(BACK.test(n)&&y>12.5)return[x,y+behind(y),z];
   if(SIDE.test(n)&&x<-15.8&&y>5.2)return[x,y+porch(y),z];
@@ -27,8 +58,14 @@ function move(n,mat,x,y,z){
   if(a>12.9)  {const d=S;return[x,s*(a-d),gable&&near(z,21.4-.6*a,.05)?z+.6*d:z]}
   if(abs(x)<15.3)return null;
   const d=(x<0?west:east)(y);return[x,y+d,gable&&z>12.5&&near(z,21.4-.6*a,.05)?21.4-.6*abs(y+d):z]}
-export function outDepth(T,scene){const M=[];scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;let p=o;while(p.parent&&p.parent!==scene)p=p.parent;M.push([p.name.replace(/\.\d+$/,''),o])});const done=new Set();
-  for(const[n,o]of M){if(!(BODY.test(n)||FRONT.test(n)||BACK.test(n)||SIDE.test(n)||n=='dor'||n=='paned'))continue;const G=o.geometry,P=G.attributes.position;if(done.has(P))continue;done.add(P);
+export function outDepth(T,scene){const M=[];scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;let p=o;while(p.parent&&p.parent!==scene)p=p.parent;M.push([p.name.replace(/\.\d+$/,''),o])});
+  {const q=m=>M.find(([n,o])=>n=='pc'&&o.material?.name==m)?.[1],a=q('yblock'),b=q('ybrick');if(a&&b){a.material=b.material;const U=a.geometry.attributes.uv;for(let i=0;i<U.count;i++)U.setXY(i,U.getX(i)/1.2,U.getY(i)/1.2)}}   // the porch stands on brick, not block
+  for(const[n,o]of M)if(n=='ext'&&o.material?.name=='ybrick'){   // the foot of the chimney was inside the roof when its light was made: give it the light from just above
+    const P=o.geometry.attributes.position,U=o.geometry.attributes.uv1,I=o.geometry.index,S_=new Map();if(!U)continue;const at=i=>P.getX(i)>-4.6&&P.getX(i)<-2.2&&P.getY(i)>19&&-P.getZ(i)>-.7&&-P.getZ(i)<1.7;
+    for(let k=0;k<I.count;k+=3){const t=[I.getX(k),I.getX(k+1),I.getX(k+2)];if(!t.every(at))continue;for(const a of t)for(const b of t)if(P.getY(a)<20&&P.getY(b)>24&&abs(P.getX(a)-P.getX(b))<.01&&abs(P.getZ(a)-P.getZ(b))<.01)S_.set(a,b)}
+    for(const[a,b]of S_)U.setXY(a,U.getX(a)+.36*(U.getX(b)-U.getX(a)),U.getY(a)+.36*(U.getY(b)-U.getY(a)))}
+  const done=new Set();
+  for(const[n,o]of M){if(!(BODY.test(n)||FRONT.test(n)||BACK.test(n)||SIDE.test(n)||PORT.test(n)||n=='dor'||n=='paned'))continue;const G=o.geometry,P=G.attributes.position;if(done.has(P))continue;done.add(P);
     const mat=o.material?.name||'',N=new Map();for(let i=0;i<P.count;i++){const q=move(n,mat,P.getX(i),-P.getZ(i),P.getY(i));if(q)N.set(i,q)}if(!N.size)continue;
     const U=G.attributes.uv;if(U&&/^(ybrick|yclapd|yroof|ysold)$/.test(mat)){   // bricks, boards and shingles keep their size: the pattern stays where it is and the edge moves over it
       const ix=G.index,seen=new Set();const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),p=new T.Vector3(),put=[];for(let i=0;i<ix.count;i+=3){const t=[ix.getX(i),ix.getX(i+1),ix.getX(i+2)];if(!t.some(k=>N.has(k)&&!seen.has(k)))continue;a.fromBufferAttribute(P,t[0]);b.fromBufferAttribute(P,t[1]).sub(a);c.fromBufferAttribute(P,t[2]).sub(a);const bb=b.dot(b),cc=c.dot(c),bc=b.dot(c),D=bb*cc-bc*bc;if(D<1e-5)continue;const u=t.map(k=>[U.getX(k),U.getY(k)]);
