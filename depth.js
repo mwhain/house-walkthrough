@@ -53,7 +53,7 @@ function move(n,mat,x,y,z){
   if(SIDE.test(n)&&x<-15.8&&y>5.2)return[x,y+porch(y),z];
   if(!BODY.test(n)||abs(x)>17.2||abs(y)>15.3||/^(ystone|ygr|yrope|yclay|ywhite|yplank|ygreen|ycstep)$/.test(mat)&&n=='ext'||mat=='yconc'&&(z<.4||abs(x)<15.7&&abs(y)<13.2))return null;   // the window sills are concrete, and so are the walks
   const a=abs(y),s=sign(y),gable=near(abs(x),15.97,.07);
-  if(mat=='yroof'){let X=x;for(const c of DOR)if(near(abs(x-c),2.45))X=c+sign(x-c)*2.12;if(near(a,11.62))return[X,s*12.8,14.27];if(a>13.4){const q=eave(a);return near(a,14.72)?[X,s*14.43,z+.174]:[X,s*(a-q),z+.6*q]}return X!=x?[X,y,z]:null}
+  if(mat=='yroof'){let X=x;for(const c of DOR)if(near(abs(x-c),2.45))X=c+sign(x-c)*2.12;if(near(a,11.62))return[X,s*12.8,14.27];if(near(a,3.967))return[X,s*4.417,19.3];if(a>13.4){const q=eave(a);return near(a,14.72)?[X,s*14.43,z+.174]:[X,s*(a-q),z+.6*q]}return X!=x?[X,y,z]:null}
   if(a>13.3&&z>12.3&&!gable||abs(x)>16.5&&z>12.3&&a>13.3)return[x,s*(a-eave(a)),z+(mat=='ytrim'?rise(a):0)];
   if(a>12.9)  {const d=S;return[x,s*(a-d),gable&&near(z,21.4-.6*a,.05)?z+.6*d:z]}
   if(abs(x)<15.3)return null;
