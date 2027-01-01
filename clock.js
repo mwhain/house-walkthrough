@@ -2,7 +2,7 @@
 // 6 1/2 inches across, its middle 9.4 ft left of the house's center line. It keeps real time.
 import * as T from 'three';
 export function makeClock({S,V,env,pano=1,nightK,solids}){
-  const I=1/12,g=new T.Group();g.position.copy(V(-9.4,11.675,10.868));S.add(g);   // inside the group: x right, y up, z out into the room, in feet
+  const I=1/12,g=new T.Group();g.position.copy(V(-9.4,11.005,10.868));S.add(g);   // inside the group: x right, y up, z out into the room, in feet
   const mats=[],mat=(c,r,m,k=1)=>{const q=new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,envMap:env});q.userData={k,c:new T.Color(c)};mats.push(q);return q};
   const put=(geo,m,x=0,y=0,z=0,p=g)=>{const o=new T.Mesh(geo,m);o.position.set(x*I,y*I,z*I);o.userData={prop:1,grp:'props',nm:'clock'};p.add(o);solids.push(o);return o};
   const turn=(p,n=96)=>{const q=new T.LatheGeometry(p.map(([a,b])=>new T.Vector2(a*I,b*I)),n);q.rotateX(Math.PI/2);return q};

@@ -1,6 +1,6 @@
 // Christmas, by the years, from the family's slides, prints and movies. Nothing here is baked in: it goes up over the finished rooms and comes down again.
 import * as T from 'three';
-import{paintBoard}from './santaboard.js?v=46c71b9d';
+import{paintBoard}from './santaboard.js?v=f37bb16b';
 const{PI,sin,cos,max,min,abs,sqrt,hypot,atan2}=Math,mix=(a,b,t)=>a+(b-a)*t;
 export function makeXmas({S,V,env,nightK,dayTint,shine=5}){
   let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647,U=(a,b)=>a+(b-a)*rn(),pick=a=>a[(rn()*a.length)|0];
@@ -138,12 +138,14 @@ export function makeXmas({S,V,env,nightK,dayTint,shine=5}){
     if(g.balls.length){const im=new T.InstancedMesh(new T.SphereGeometry(1,16,12),mat('foil',new T.MeshStandardMaterial({metalness:1,roughness:.13,envMap:env})),g.balls.length),D=new T.Object3D();g.balls.forEach(([p,r,c],i)=>{D.position.copy(p);D.scale.setScalar(r);D.updateMatrix();im.setMatrixAt(i,D.matrix);im.setColorAt(i,col.set(c))});im.computeBoundingSphere();R.add(im)}
     for(const k in g.lines){const L=g.lines[k],q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(L.p,3));q.setAttribute('color',new T.Float32BufferAttribute(L.c,3));R.add(new T.LineSegments(q,mat(L.out?'oline':'line',new T.LineBasicMaterial({vertexColors:true}))))}
     for(const k in g.dots){const L=g.dots[k],q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(L.p,3));q.setAttribute('color',new T.Float32BufferAttribute(L.c,3));const m=mat((L.out?'oglow':'glow')+L.name,new T.PointsMaterial({size:L.size,map:GLOW(),vertexColors:true,blending:T.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));const o=new T.Points(q,m);o.renderOrder=3;R.add(o)}
-    for(const[p,n,s,c,k=1]of g.wash){const m=new T.MeshBasicMaterial({map:SOFT(),color:c,blending:T.AdditiveBlending,transparent:true,depthWrite:false});m.userData.k=k;m.userData.c=new T.Color(c);mat(p[1]<-13&&n[1]<0?'owash':'wash',m);const o=new T.Mesh(new T.PlaneGeometry(s,s),m);o.position.copy(V(...p));o.lookAt(o.position.clone().add(V(...n)));o.renderOrder=2;R.add(o)}
+    for(const[p,n,s,c,k=1]of g.wash){const m=new T.MeshBasicMaterial({map:SOFT(),color:c,blending:T.AdditiveBlending,transparent:true,depthWrite:false});m.userData.k=k;m.userData.c=new T.Color(c);mat(p[1]<-12.85&&n[1]<0&&g.id[0]=='o'?'owash':'wash',m);const o=new T.Mesh(new T.PlaneGeometry(s,s),m);o.position.copy(V(p[0],p[1]+(g.id[0]=='i'?lv(p[1]):0),p[2]));o.lookAt(o.position.clone().add(V(...n)));o.renderOrder=2;R.add(o)}
     R.visible=false;S.add(R)}
   const begin=(id,y,a)=>{G={id,y,root:new T.Group(),dots:{},lines:{},fir:{},balls:[],wash:[]};area=a;PM=I;sd=11+id.length*97+(+y||0)*13;return G};
   const HANG=11.12;
   /* ---------- rooms ---------- */
-  const IN={
+  // the rooms are .67 ft shorter at the front than when these were first hung: what stands near the front wall comes in with it, cords stretch
+  const lv=y=>.67*min(1,max(0,(-1.8-y)/4.4)),sh=(x,y)=>y<-7.6?.67:y<-6.3||x<-10&&y<-3?.3:0,mv=f=>(x,y,...a)=>f(x,y+sh(x,y),...a),en=p=>[p[0],p[1]+lv(p[1]),p[2]];
+  const IN=((tree,gift,candle,wreath,church,poinsettia,santa,snowman,ceramic,foiltree,spray,redpull,goldpull,bell,finball,redball,stocking,at,put,cards,crepe,V)=>({
     // no pictures from the 1940s yet: a plain country tree, paper chains and popcorn
     40(){tree(3.6,-11.2,3.27,6.2,1.75,{n:640,lights:30,cs:['#ff3a2a','#ffb21f','#35c24a','#2f74ff'],glass:22,gc:['#c5161f','#d9a53a','#c9ced6','#1f56b8'],chain:1,popcorn:1,top:'star',skirt:'#efe9dc',sr:1.3,face:-2.0,wash:[[[3.6,-12.80,6.4],[0,1,0],7,'#ff9a55',.8],[[5.36,-11,6.4],[-1,0,0],6,'#ff9a55',.6],[[3.6,-10.6,3.31],[0,0,1],6,'#ff8a50',.7]]});gift(1.6,-11.4,3.27,1.0,.8,.5,2,'#c4141f',.3);gift(2.1,-10.2,3.27,.7,.7,.42,0,'#f3efe6',-.4);for(const x of[-8.18,-5.30])candle(x,-12.72,5.84,.5,'#f3efe2',{base:'#f3efe6',flame:'#ff9a3a'});wreath(-6.74,-12.6,8.6,.42,PI,{n:8})},
     // the slides: tinsel hung by the strand from the ceiling, cards on every cord, rope garland, the church in the side window under a big silver star
@@ -182,32 +184,32 @@ export function makeXmas({S,V,env,nightK,dayTint,shine=5}){
       [['#e9dfc8','#7c2b22'],['#b98a5a','#4a3a30'],['#dfe6ea','#2f5a44'],['#c98d86','#3b3b44'],['#efe3b8','#7c2b22']].forEach(([w,r],i)=>at(10.15+i*.62,-2.85-.12*(i%2),6.01,0,1,()=>{const h=.30+.06*(i%3);put(box(.34,.28,h),w,0,0,h/2);for(const s of[-1,1])strip([[s*.21,-.18,h-.03],[0,-.18,h+.19]],[[0,0,0],[0,0,0]],r);const g=new T.BufferGeometry(),q=(...a)=>a.flatMap(p=>{const t=V(...p);return[t.x,t.y,t.z]});g.setAttribute('position',new T.Float32BufferAttribute([-1,1].flatMap(s=>q([0,-.18,h+.2],[0,.18,h+.2],[s*.23,.18,h-.03],[0,-.18,h+.2],[s*.23,.18,h-.03],[s*.23,-.18,h-.03])).concat(q([-.17,-.141,h],[.17,-.141,h],[0,-.141,h+.17])),3));put(g,'#f2f4f6',0,0,0,{flat:1});for(const a of[-.08,.08])put(new T.PlaneGeometry(.07,.09),'#ffcf6a',a,-.143,h*.55,{k:'bulb'});put(new T.PlaneGeometry(.07,.13),'#6b3a20',0,-.142,.065);glow(wp(0,-.2,h*.55),'#ffbe5a',.5)}));put(box(3.4,.95,.03),'#f6f7f8',11.4,-2.75,6.02);poinsettia(12.95,-2.75,6.01,.66);
       gift(14.4,-6.75,3.27,1.0,1.0,.55,0,0,.05);santa(14.45,-6.75,3.82,-PI/2,.98);at(14.35,-8.35,3.27,-PI/2,1,()=>{put(box(1.5,1.1,2.1),'#ffffff',0,0,1.05,{map:BRICK(),uv:[1.6,2]});put(box(.95,.03,1.15),'#120d0b',0,-.555,.60);for(let i=0;i<3;i++)put(cyl(.07,.07,.7,8),'#3c2415',0,-.60,.14+i*.10,{r:[0,0,PI/2]});for(let i=0;i<7;i++){put(lathe([[0,0],[.06,.08],[.03,.24],[0,.34]],7),i%2?'#ff7a1c':'#ffc23a',-.3+i*.10,-.60,.30,{k:'bulb',s:U(.7,1.2)})}glow(wp(0,-.7,.5),'#ff7a2a',1.6);put(box(1.6,1.2,.06),'#e9e2d0',0,0,2.12);put(box(1.35,1.0,.34),'#1b1b1d',0,0,2.32);put(box(1.25,.02,.20),'#8d9094',0,-.505,2.32);for(const a of[-.45,.45])put(cyl(.05,.05,.03,14),'#d5d7da',a,-.52,2.32,{r:[PI/2,0,0]})});
       gift(10.3,-5.4,3.27,1.7,1.2,.7,4,'#c4141f',.15);gift(10.6,-5.5,3.97,1.1,.8,.5,1,'#f3efe6',-.1);gift(8.8,-4.4,3.27,.9,.9,.6,3,'#e9edf2',.4);stocking(9.72,-3.50,5.9);
-      for(const x of[7.73,10.61,-8.18,-5.30])candle(x,-12.66,5.86,.55,'#f3efe2',{base:'#d9b04a',flame:'#ff9a3a'});candle(15.2,-8.04,5.86,.62,'#f3efe2',{base:'#d9b04a',flame:'#ff9a3a'})}};
+      for(const x of[7.73,10.61,-8.18,-5.30])candle(x,-12.66,5.86,.55,'#f3efe2',{base:'#d9b04a',flame:'#ff9a3a'});candle(15.2,-8.04,5.86,.62,'#f3efe2',{base:'#d9b04a',flame:'#ff9a3a'})}}))(...[tree,gift,candle,wreath,church,poinsettia,santa,snowman,ceramic,foiltree,spray,redpull,goldpull,bell,finball,redball,stocking,at].map(mv),(g,c,x,y,...a)=>put(g,c,x,y+sh(x,y),...a),(a,b,...r)=>cards(en(a),en(b),...r),(a,b,...r)=>crepe(en(a),en(b),...r),(x,y,z)=>V(x,y+lv(y),z));
   function stocking(x,y,z,c='#c4141f',yaw=0){at(x,y,z,yaw,1,()=>{put(tube([[0,-.04,-.10],[0,-.05,-.55],[.02,-.05,-.82],[.18,-.05,-.98],[.30,-.05,-.97]],.12,10),c,0,0,0,{s:[1,1,.55]});put(cyl(.15,.15,.20,14),'#f6f1e4',0,-.04,-.10,{s:[1,1,.6]})})}
   // the lit red balls that sat in the front windows
   function redball(x,y,z){const o=area=='out';put(cyl(.09,.13,.10,12),'#f3efe6',x,y,z+.05);put(ball(.21,18,14),'#ff3a14',x,y,z+.29,{k:o?'obulb':'bulb'});glow(wp(x,y,z+.29),'#ff4a1a',o?3.0:1.5)}
   /* ---------- outside ---------- */
-  const EV=[[-17.0,-14.86,12.98],[-6,-14.86,12.98],[6,-14.86,12.98],[17.0,-14.86,12.98]],WARM=['#ffb21f','#ff3a1a','#ffb21f','#ff7a1a','#35c24a','#ff3a1a'],COOL=['#2f74ff','#e9f2ff','#35c24a','#2f74ff','#ffb21f'];
+  const EV=[[-17.0,-14.57,13.15],[-6,-14.57,13.15],[6,-14.57,13.15],[17.0,-14.57,13.15]],WARM=['#ffb21f','#ff3a1a','#ffb21f','#ff7a1a','#35c24a','#ff3a1a'],COOL=['#2f74ff','#e9f2ff','#35c24a','#2f74ff','#ffb21f'];
   const eaves=(cs,cs2,car=true,o={})=>{string(EV,.95,cs,{s:1.35,...o});if(car)string([[-37.5,-6.68,8.10],[-26.8,-6.68,10.08],[-16.05,-6.68,12.07]],1.05,cs2,{s:1.35,...o})};
   // the bulbs color the bricks and the snow under them, as in the night slide
-  const washes=(cs,car)=>{for(let i=0;i<13;i++){const x=-15.4+i*2.57;G.wash.push([[x,-13.60,11.4],[0,-1,0],8.5,cs[i%cs.length],1.0])}for(let i=0;i<7;i++)G.wash.push([[-14+i*4.7,-18.2,3.0-(i%2)*.0],[0,-.35,1],7,cs[(i*2+1)%cs.length],.55]);if(car)for(let i=0;i<5;i++)G.wash.push([[-35+i*4,-6.45,8.3+i*.74],[0,-1,0],6,car[i%car.length],.7])};
-  const hood=(rib)=>{for(const s of[-1,1])greens([[.4+s*2.55,-13.7,7.5],[.4+s*2.55,-14.7,8.3],[.4+s*2.55,-15.9,9.6],[.4+s*2.6,-16.8,10.1]],.36,{ribbon:rib});greens([[.4-2.6,-16.95,10.1],[.4-1.3,-16.95,11.1],[.4,-16.95,12.2],[.4+1.3,-16.95,11.1],[.4+2.6,-16.95,10.1]],.30,{ribbon:rib})};
+  const washes=(cs,car)=>{for(let i=0;i<13;i++){const x=-15.4+i*2.57;G.wash.push([[x,-12.93,11.4],[0,-1,0],8.5,cs[i%cs.length],1.0])}for(let i=0;i<7;i++)G.wash.push([[-14+i*4.7,-18.2,3.0-(i%2)*.0],[0,-.35,1],7,cs[(i*2+1)%cs.length],.55]);if(car)for(let i=0;i<5;i++)G.wash.push([[-35+i*4,-6.45,8.3+i*.74],[0,-1,0],6,car[i%car.length],.7])};
+  const hood=(rib)=>{for(const s of[-1,1])greens([[.4+s*2.55,-13.03,7.5],[.4+s*2.55,-14.03,8.3],[.4+s*2.55,-15.23,9.6],[.4+s*2.6,-16.13,10.1]],.36,{ribbon:rib});greens([[.4-2.6,-16.28,10.1],[.4-1.3,-16.28,11.1],[.4,-16.28,12.2],[.4+1.3,-16.28,11.1],[.4+2.6,-16.28,10.1]],.30,{ribbon:rib})};
   const post=(gr,lit)=>{const x=-29.5,y=-55.5,z=gr(x,y);greens([[x,y,z+.4],[x,y,z+2],[x,y,z+4],[x,y,z+5.7]],.34,{ribbon:lit?0:'#c4141f',vert:1});if(lit){const P=[];for(let i=0;i<=60;i++){const a=i*.62;P.push([x+.30*cos(a),y+.30*sin(a),z+.5+i/60*5.4])}string(P,.42,C7,{s:.9,g:1.0})}bow(x,y-.38,z+5.6,1.9,'#d0121e')};
   // the light-up Santa on the covered porch, beside the kitchen door
   function porchSanta(x=-16.75,y=-.62){santa(x,y,2.81,-PI/2,1.05)}
   // the wooden Santa on the back wall of the carport: painted boards, no lights
   function board(){const x=-29.4,y=13.42,z=5.15;put(box(8.3,.10,6.2),'#8f7a55',x,y+.06,z);put(new T.PlaneGeometry(8.2,6.12),'#ffffff',x,y,z,{map:BOARD(),k:'wood'})}
   const shrub=(gr,cs)=>{for(const[a,b]of[[-15,-4.6],[5.4,15]]){const P=[];for(let i=0;i<=10;i++){const x=mix(a,b,i/10);P.push([x,-16.75+.12*sin(i*2),gr(x,-16.7)+1.5+.18*sin(i*1.7)])}string(P,.6,cs,{s:1.0,g:1.0,up:1})}};
-  const win=f=>{for(const x of[-8.18,-5.30,7.73,10.61])f(x,-13.30,5.95);for(const x of[-6.6,7.2])f(x,-11.72,15.75)};
+  const win=f=>{for(const x of[-8.18,-5.30,7.73,10.61])f(x,-12.63,5.95);for(const x of[-6.6,7.2])f(x,-12.90,15.19)};
   const OUT={
-    40(gr){for(const x of[-8.18,-5.30,7.73,10.61])candle(x,-13.30,5.95,.5,'#f3efe2',{flame:'#ff9a3a'})},
+    40(gr){for(const x of[-8.18,-5.30,7.73,10.61])candle(x,-12.63,5.95,.5,'#f3efe2',{flame:'#ff9a3a'})},
     50(gr){string(EV,1.15,WARM,{s:1.35});washes(WARM);win(redball);},
     65(gr){eaves(WARM,COOL);washes(WARM,COOL);win(redball);hood('#c4141f');post(gr);board()},
     75(gr){eaves(WARM,COOL);washes(WARM,COOL);win(redball);hood('#c4141f');post(gr);board();porchSanta(-19.15,-.72)},
     80(gr){eaves(C7,C7);washes(C7,C7);win((x,y,z)=>candle(x,y,z,.55,'#f3efe2',{flame:'#ff9a3a'}));hood('#c4141f');post(gr);porchSanta()},
     88(gr){eaves(C7,C7);washes(C7,C7);win((x,y,z)=>candle(x,y,z,.55,'#f3efe2',{flame:'#ff9a3a'}));hood('#c4141f');post(gr,1);shrub(gr,['#ff3a2a','#f6efe0']);porchSanta()}};
   // what hangs on the front door moves with it
-  const DOOR={40:()=>wreath(-13.55,-13.62,8.2,.62,0),50:()=>wreath(.4,-13.68,8.1,.66,0,{lit:0}),65:()=>wreath(.4,-13.68,8.0,.72,0,{lit:1,n:14}),75:()=>{put(new T.PlaneGeometry(2.3,2.3),'#ffffff',.4,-13.66,8.1,{map:DOORFACE(),k:'osign'})},80:()=>wreath(.4,-13.68,8.1,.72,0),88:()=>wreath(.4,-13.68,8.1,.72,0,{lit:1,n:14})};
+  const DOOR={40:()=>wreath(-13.55,-12.95,8.2,.62,0),50:()=>wreath(.4,-13.01,8.1,.66,0,{lit:0}),65:()=>wreath(.4,-13.01,8.0,.72,0,{lit:1,n:14}),75:()=>{put(new T.PlaneGeometry(2.3,2.3),'#ffffff',.4,-12.99,8.1,{map:DOORFACE(),k:'osign'})},80:()=>wreath(.4,-13.01,8.1,.72,0),88:()=>wreath(.4,-13.01,8.1,.72,0,{lit:1,n:14})};
   const build=(id,y,a,f)=>{if(groups[id])return groups[id];const g=begin(id,y,a);f();finish(g);return groups[id]=g.root};
   let cur=null,on=false,flr='first',kk=-1;
   function tint(t){const k=nightK.value,d=dayTint.value,tw=.5+.5*sin(t/900),tw2=.5+.5*sin(t/900+2.4);for(const[kind,m]of mats){const c=m.color;switch(kind){
