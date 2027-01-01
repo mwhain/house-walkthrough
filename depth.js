@@ -26,8 +26,8 @@ function port(n,m,x,y,z){let X;
   if(n=='f80')return x>-19.5&&x<-15.8&&y>3.3&&y<5.6?[x,y-.55,z]:null;   // the iron chair, off the edge of the porch floor
   if(x>-15.85||y>17||x<-38)return null;const low=x<-36;
   if(n=='ironp'||n=='pc'){
-    if(m=='ytrim'){X=RX(x);const i=Math.round((y+6.2)/(20.6/14)),c=-6.2+i*20.6/14;return[X,abs(abs(y-c)-.07)<.006?-6.55+1.905*Math.round(i*10/14)+(y>c?.07:-.07):y<0?y-.2:y-2.08,z+ZN(X)-ZO(x)]}   // eleven rafters, not fifteen
-    if(low){if(m!='yiron')return[x+3.1,y<0?y+1.05:y-3.5,z];let k=0;for(let i=1;i<5;i++)if(abs(y-PO[i])<abs(y-PO[k]))k=i;return[x+3.1,y-PO[k]+PN[k],tie(z,x,x+3.1,2.4,k?2.4:.55)]}
+    if(m=='ytrim'){X=RX(x);const i=Math.round((y+6.2)/(20.6/14)),c=-6.2+i*20.6/14,r=abs(abs(y-c)-.07)<.006;if(r&&(i==2||i==6||i==9||i==13))return[-25,0,9.5];return[X,r?-6.55+1.905*Math.round(i*10/14)+(y>c?.07:-.07):y<0?y-.2:y-2.08,z+ZN(X)-ZO(x)]}   // eleven rafters, not fifteen
+    if(low){if(m!='yiron')return[x+3.1,y<0?y+1.05:y-3.5,z];let k=0;for(let i=1;i<5;i++)if(abs(y-PO[i])<abs(y-PO[k]))k=i;if(k==4)return[-33.75,9.95,5];return[x+3.1,y-PO[k]+PN[k],tie(z,x,x+3.1,2.4,k?2.4:.55)]}
     if(m=='yterra')return null;
     if(m=='yhose')return[x-.9,y-.67,z-.77*cl(z/2)];
     if(m=='yiron'){if(y>12.4){if(x>-19)return[-17.6,12.6,2.5];X=x-.8;return[X,y-.67,tie(z,x,X,3.42,2.65)]}

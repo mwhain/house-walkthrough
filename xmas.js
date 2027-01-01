@@ -1,6 +1,6 @@
 // Christmas, by the years, from the family's slides, prints and movies. Nothing here is baked in: it goes up over the finished rooms and comes down again.
 import * as T from 'three';
-import{paintBoard}from './santaboard.js?v=ec832ec6';
+import{paintBoard}from './santaboard.js?v=824815ca';
 const{PI,sin,cos,max,min,abs,sqrt,hypot,atan2}=Math,mix=(a,b,t)=>a+(b-a)*t;
 export function makeXmas({S,V,env,nightK,dayTint,shine=5}){
   let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647,U=(a,b)=>a+(b-a)*rn(),pick=a=>a[(rn()*a.length)|0];
