@@ -2,10 +2,10 @@
 import * as T from 'three';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {makeYard} from './yard.js?v=681b85bb';
-import {makeProps} from './props.js?v=681b85bb';import{makeClock}from './clock.js?v=681b85bb';
-import {makeWell,clearWell,makeGarage,makeCupola,makeLoft,makeRug,makePlant} from './extras.js?v=681b85bb';
-import {makeTV} from './tv.js?v=681b85bb';
+import {makeYard} from './yard.js?v=bf3d733b';
+import {makeProps} from './props.js?v=bf3d733b';import{makeClock}from './clock.js?v=bf3d733b';
+import {makeWell,clearWell,makeGarage,makeCupola,makeLoft,makeRug,makePlant} from './extras.js?v=bf3d733b';
+import {makeTV} from './tv.js?v=bf3d733b';
 const TVS=makeTV(),tvm=[];
 const $=i=>document.getElementById(i),V=(x,y,z)=>new T.Vector3(x,z,-y),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const KINDS={thing:'Something goes here',fix:'This is wrong',opening:'Door or window',stairs:'Stairs',finish:'Wall, floor or color',room:'Name this room',photo:'A photo was taken here'};
@@ -18,7 +18,7 @@ let yaw=0,pitch=0;const pos=new T.Vector2(),keys={};
 const size=()=>{r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?82:68;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
 const hint=t=>$('hint').textContent=t;
 /* ---------- loading ---------- */
-async function bytes(u,cb){const q=await fetch(u+'?v=681b85bb');if(!q.ok)throw new Error(u);const rd=q.body.getReader(),p=[];for(;;){const{done,value}=await rd.read();if(done)break;p.push(value);cb(value.length)}return new Blob(p)}
+async function bytes(u,cb){const q=await fetch(u+'?v=bf3d733b');if(!q.ok)throw new Error(u);const rd=q.body.getReader(),p=[];for(;;){const{done,value}=await rd.read();if(done)break;p.push(value);cb(value.length)}return new Blob(p)}
 const tex=async(b,o={})=>{const t=new T.Texture(await createImageBitmap(b,{imageOrientation:o.flip?'flipY':'none'}));t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=8;Object.assign(t,o.set||{});t.needsUpdate=true;return t};
 const solids=[],mirrors=[];
 /* ---------- time of day: every surface carries a daytime light map, and a night one that is fetched the first time it is wanted ---------- */
@@ -26,10 +26,10 @@ const TOD={day:0,evening:.52,night:1},glow=[],shine=[],dayTint={value:new T.Colo
 /* ---------- years: 1980 comes with the house; another year is fetched the first time it is wanted, and brings its own furniture and light ---------- */
 // 1940s: the first front door by the stairs, and a bedroom behind a wall in the living room. The rest is the 1960s house until we know better
 let S40=null,L40=null;
-async function fetch40(){if(!S40){const m=await(await fetch('meta40.json?v=681b85bb')).json();hint('Going back to the 1940s.');const[g0,b,bu,bf]=await Promise.all([bytes('house40.glb',()=>{}),bytes('light40-shell.jpg',()=>{}),bytes('light40-up.jpg',()=>{}),bytes('light40-fix.jpg',()=>{})]),g=await new GLTFLoader().parseAsync(await g0.arrayBuffer(),'');L40={k:m,d:await tex(b,WEB),u:await tex(bu,WEB),f:await tex(bf,WEB)};dress(g.scene,{shell:L40.d,up:L40.u,fix:L40.f},{shell:m.light,up:m.lightup,fix:m.lightfix},'40');NK.shell40.value=m.night*Math.PI;NK.up40.value=m.nightup*Math.PI;NK.fix40.value=m.nightfix*Math.PI;g.scene.visible=false;S.add(g.scene);cutDoors(g.scene,'40');S40=g.scene;S40.traverse(o=>{const m=o.isMesh&&o.material;if(m&&m.name=='dkcarp'){m.map=plank();m.color.setRGB(.68,.60,.52);m.roughness=.38;m.needsUpdate=true}});{const f=[];S40.traverse(o=>{if(o.isMesh&&o.material.name=='dkcarp'&&o.userData.grp=='shell')f.push(o)});makeRug({solids},S40,f[0],[[-6.6,3.6,-10.1,-4.1,1],[-11.6,-8.0,-8.7,-6.1,2]])}stormDoors(Y)}if(todTo&&!L40.n){L40.n=await tex(await bytes('night40-shell.jpg',()=>{}),WEB);NT.shell40.value=L40.n;NT.up40.value=await tex(await bytes('night40-up.jpg',()=>{}),WEB);NT.fix40.value=await tex(await bytes('night40-fix.jpg',()=>{}),WEB)}}
+async function fetch40(){if(!S40){const m=await(await fetch('meta40.json?v=bf3d733b')).json();hint('Going back to the 1940s.');const[g0,b,bu,bf]=await Promise.all([bytes('house40.glb',()=>{}),bytes('light40-shell.jpg',()=>{}),bytes('light40-up.jpg',()=>{}),bytes('light40-fix.jpg',()=>{})]),g=await new GLTFLoader().parseAsync(await g0.arrayBuffer(),'');L40={k:m,d:await tex(b,WEB),u:await tex(bu,WEB),f:await tex(bf,WEB)};dress(g.scene,{shell:L40.d,up:L40.u,fix:L40.f},{shell:m.light,up:m.lightup,fix:m.lightfix},'40');NK.shell40.value=m.night*Math.PI;NK.up40.value=m.nightup*Math.PI;NK.fix40.value=m.nightfix*Math.PI;g.scene.visible=false;S.add(g.scene);cutDoors(g.scene,'40');S40=g.scene;S40.traverse(o=>{const m=o.isMesh&&o.material;if(m&&m.name=='dkcarp'){m.map=plank();m.color.setRGB(.68,.60,.52);m.roughness=.38;m.needsUpdate=true}});{const f=[];S40.traverse(o=>{if(o.isMesh&&o.material.name=='dkcarp'&&o.userData.grp=='shell')f.push(o)});makeRug({solids},S40,f[0],[[-6.6,3.6,-10.1,-4.1,1],[-11.6,-8.0,-8.7,-6.1,2]])}stormDoors(Y)}if(todTo&&!L40.n){L40.n=await tex(await bytes('night40-shell.jpg',()=>{}),WEB);NT.shell40.value=L40.n;NT.up40.value=await tex(await bytes('night40-up.jpg',()=>{}),WEB);NT.fix40.value=await tex(await bytes('night40-fix.jpg',()=>{}),WEB)}}
 // 1950s: the corner by the side window as the Christmas slide shows it
 let S50=null;const H50=[];
-async function fetch50(){if(!S50){const m=await(await fetch('meta50.json?v=681b85bb')).json(),[g0,b]=await Promise.all([bytes('house50.glb',()=>{}),bytes('light50-l5.jpg',()=>{})]),g=await new GLTFLoader().parseAsync(await g0.arrayBuffer(),'');dress(g.scene,{l5:await tex(b,WEB)},{l5:m.light},'50');NK.l550.value=(m.night||0)*Math.PI;g.scene.visible=false;S.add(g.scene);S50=g.scene;
+async function fetch50(){if(!S50){const m=await(await fetch('meta50.json?v=bf3d733b')).json(),[g0,b]=await Promise.all([bytes('house50.glb',()=>{}),bytes('light50-l5.jpg',()=>{})]),g=await new GLTFLoader().parseAsync(await g0.arrayBuffer(),'');dress(g.scene,{l5:await tex(b,WEB)},{l5:m.light},'50');NK.l550.value=(m.night||0)*Math.PI;g.scene.visible=false;S.add(g.scene);S50=g.scene;
     const R=Y65.scene,lv=o=>/^livt?$/.test(o.userData.grp);for(const q of[cutLoose(R,o=>lv(o)&&o.material.name=='drp60',()=>true),cutLoose(R,o=>o.userData.grp=='furn'&&o.material.name=='lace',(x,y)=>y<-1.3),cutLoose(R,o=>lv(o)&&o.material.name=='white',(x,y,z)=>z>9.75&&z<10.65&&(y<-11.48||x>14.6&&y<-4)),cutLoose(R,o=>lv(o),(x,y,z)=>z>3.2&&z<8.1&&(x>13.2&&x<15.34&&y>-12.17&&y<-8.28||x>12.5&&x<15&&y>-7.4&&y<-4.8))])for(const m of q){m.userData.h5=true;H50.push(m)}visK=''}
   if(todTo&&!S50.userData.n){S50.userData.n=true;NT.l550.value=await tex(await bytes('night50-l5.jpg',()=>{}),WEB)}}
 const seg50=()=>[...Y65.meta.first.filter(([a,b,c,d],i)=>i<30||!((a+c)/2>12.5&&(a+c)/2<15&&(b+d)/2>-7.4&&(b+d)/2<-4.8)),...BX(11.9,-11.83,13.6,-10.33)];
@@ -41,13 +41,13 @@ const doorM=[];let ajar=0,lavM=[],year='80',Y65=null,BASE=null;const HG={},knock
 // years that share the 1980 house but bring their own living room, bedroom, kitchen table and light
 const MOD={},ALT=['75','88'],alt=y=>ALT.includes(y);
 const ERA3=['liv','bed','tbl'];
-async function fetchMod(y){const m=await(await fetch(`meta${y}.json?v=681b85bb`)).json();let got=0;const cb=n=>{got+=n;hint((y=='88'?'Bringing in 1988: ':'Bringing in the 1970s: ')+Math.min(99,Math.round(got/m.total*100))+'%')};
+async function fetchMod(y){const m=await(await fetch(`meta${y}.json?v=bf3d733b`)).json();let got=0;const cb=n=>{got+=n;hint((y=='88'?'Bringing in 1988: ':'Bringing in the 1970s: ')+Math.min(99,Math.round(got/m.total*100))+'%')};
   const ns=Object.keys(m.light),[glb,...lm]=await Promise.all([`house${y}.glb`,...ns.map(n=>`light${y}-${n}.jpg`)].map(u=>bytes(u,cb))),L={};for(let i=0;i<ns.length;i++)L[ns[i]]=await tex(lm[i],{set:{channel:1,generateMipmaps:false,minFilter:T.LinearFilter}});
   const g=await new GLTFLoader().parseAsync(await glb.arrayBuffer(),'');const{shell,...LP}=L;dress(g.scene,LP,m.light,y);for(const n in LP)NK[n+y].value=m.night[n]*Math.PI;g.scene.visible=false;S.add(g.scene);const q=MOD[y]={meta:m,L,scene:g.scene};if(y=='75'){makeRoom(g.scene,y);moveMirror(g.scene);RM[y]={stereo:{position:{}},lay(){}}}else room80(g.scene,y,m);return q}
 // the 1960s are a whole house of their own: other walls, floors, kitchen and furniture
 const WEB={set:{channel:1,generateMipmaps:false,minFilter:T.LinearFilter}},hang=(root,tag)=>{const d=root.getObjectByName('cdoor');if(!d||!plan.door)return;const h=new T.Group();h.position.copy(V(plan.door[0],plan.door[1],0));S.add(h);h.updateMatrixWorld();h.attach(d);HG[tag]=h;PR?.calendar(h)};
 let L5=null;
-async function fetch65(){const m=await(await fetch('meta65.json?v=681b85bb')).json(),names=Object.keys(m.light);let got=0;const cb=n=>{got+=n;hint('Going back to the 1960s: '+Math.min(99,Math.round(got/m.total*100))+'%')};
+async function fetch65(){const m=await(await fetch('meta65.json?v=bf3d733b')).json(),names=Object.keys(m.light);let got=0;const cb=n=>{got+=n;hint('Going back to the 1960s: '+Math.min(99,Math.round(got/m.total*100))+'%')};
   const[glb,l5a,l5b,l5c,...lm]=await Promise.all(['house65.glb','light50-shell.jpg','light50-cab.jpg','light50-k0.jpg',...names.map(n=>`light65-${n}.jpg`)].map(u=>bytes(u,cb))),L={};for(let i=0;i<names.length;i++)L[names[i]]=await tex(lm[i],WEB);L5={shell:await tex(l5a,WEB),cab:await tex(l5b,WEB),k0:await tex(l5c,WEB),night:{}};
   const g=await new GLTFLoader().parseAsync(await glb.arrayBuffer(),'');dress(g.scene,L,m.light,'65');for(const n of names)NK[n+'65'].value=(m.night[n]||0)*Math.PI;for(const q of m.mirrors)glassy(q,'first','65');g.scene.visible=false;S.add(g.scene);cutDoors(g.scene);liftPic(g.scene);openCloset(g.scene);makeBath(g.scene,'65');for(const q of cutLoose(g.scene,o=>o.userData.grp=='furn'&&o.material.name=='cream',(x,y,z)=>x>-6.1&&x<-5.8&&y>-.4&&y<-.1&&z>3)){q.removeFromParent();const i=solids.indexOf(q);if(i>=0)solids.splice(i,1)}hang(g.scene,'65');Y65={meta:m,L,scene:g.scene};{const f=[];g.scene.traverse(o=>{if(o.isMesh&&o.material.name=='dkcarp'&&o.userData.grp=='shell')f.push(o)});RUG50=makeRug({solids},g.scene,f[0],[[-5.4,5.6,-9.8,-3.8,1],[10.1,14.7,-8.3,-5.1,2]])}stormDoors(Y);return Y65}
 // 1950s: rose paint over plaster and bare hardwood, from the Christmas slides
@@ -73,7 +73,7 @@ function paint75(){/* 1970s: short olive green carpet, stairs too; the gold one 
   P75??=lit.shell.filter(m=>m.name=='plaster'||m.name=='tan').map(m=>[m,m.color.clone()]);for(const[m,c]of P75)if(year=='75')m.name=='tan'?m.color.setRGB(.47,.60,.72):m.color.setRGB(c.r,c.g*.93,c.b*.70);else m.color.copy(c)}
 // Christmas: put up over the finished rooms when it is winter, a different one for each year
 let XM=null,xmP=null,xmOn=true;try{xmOn=localStorage.getItem('house-xmas')!='0'}catch{}
-async function deck(){const want=season=='winter'&&xmOn;$('xm').hidden=season!='winter';$('xm').firstChild.setAttribute('aria-pressed',xmOn);try{await xmas80()}catch(e){console.error(e)}if(!XM){if(!want)return;hint('Putting up the decorations.');try{XM=await(xmP??=import('./xmas.js?v=681b85bb').then(m=>m.makeXmas({S,V,env,nightK,dayTint,shine:META.pano})))}catch(e){console.error(e);xmP=null;return hint('The decorations didn’t load. Try again.')}}
+async function deck(){const want=season=='winter'&&xmOn;$('xm').hidden=season!='winter';$('xm').firstChild.setAttribute('aria-pressed',xmOn);try{await xmas80()}catch(e){console.error(e)}if(!XM){if(!want)return;hint('Putting up the decorations.');try{XM=await(xmP??=import('./xmas.js?v=bf3d733b').then(m=>m.makeXmas({S,V,env,nightK,dayTint,shine:META.pano})))}catch(e){console.error(e);xmP=null;return hint('The decorations didn’t load. Try again.')}}
   const d=XM.set(season=='winter'&&xmOn?year:null,floor,Y?Y.ground:null);if(d){const q=swing.find(s=>s.p==PORT[year=='40'?3:1]&&s.g.parent==(year=='40'?S40:Y6()?Y65?.scene:BASE));if(q){const e=q.g.rotation.y;q.g.rotation.y=0;q.g.updateWorldMatrix(true,false);q.g.attach(d);q.g.rotation.y=e}}clear()}
 // the lamp table and the heater in the corner made way for the tree, so they are cut loose from the rest of the furniture
 /* ---------- the switch by the kitchen door ---------- */
@@ -148,7 +148,7 @@ function dress(root,L,K,tag){
     if(grp!='glass'){o.userData.grp=grp;o.userData.yr=tag;solids.push(o);if(!tag&&(ERA3.includes(grp)||grp=='livt'))era80.push(o)}});
 }
 async function boot(){
-  const meta=await(await fetch('meta.json?v=681b85bb')).json();META=meta;plan=meta.plan;let got=0;const cb=n=>{got+=n;$('bar').firstChild.style.width=Math.min(100,got/meta.total*100)+'%'};
+  const meta=await(await fetch('meta.json?v=bf3d733b')).json();META=meta;plan=meta.plan;let got=0;const cb=n=>{got+=n;$('bar').firstChild.style.width=Math.min(100,got/meta.total*100)+'%'};
   const names=Object.keys(meta.light),[glb,pano,out,...lm]=await Promise.all(['house.glb','pano.jpg','outside.jpg',...names.map(n=>`light-${n}.jpg`)].map(u=>bytes(u,cb)));
   $('lt').textContent='Opening the door';
   const pt=await tex(pano,{set:{mapping:T.EquirectangularReflectionMapping}}),pm=new T.PMREMGenerator(r),e0=pm.fromEquirectangular(pt).texture;env=e0;
@@ -284,9 +284,13 @@ $('lst').onclick=()=>{const o=$('ls').classList.contains('on');close();if(!o)$('
 /* ---------- snapshots: remembers the exact spot, year, season and hour, so a finished picture can be made from it ---------- */
 let shots=[];const YL={40:'1940s',50:'1950s',65:'1960s',75:'1970s',80:'1980',88:'1988'},hour=()=>$('tod').querySelector('[aria-pressed=true]').dataset.k;
 const shotName=n=>[YL[n.year],n.season+(n.xmas?', Christmas':''),n.time].join(', ');
-async function takeShot(){tick(performance.now());const q=cam.getWorldPosition(new T.Vector3()),id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n={kind:'shot',floor,view:view(),cam:[q.x,-q.z,q.y].map(v=>+v.toFixed(3)),fov:cam.fov,aspect:+cam.aspect.toFixed(4),year,season,time:hour(),xmas:!!(season=='winter'&&XM?.on),cars,floodlight:floodOn,at:new Date().toISOString()};
-  if(!store){r.domElement.toBlob(b=>{if(!b)return hint('The picture didn’t save. Try again.');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`house ${shotName(n).replaceAll(',','')} ${FN[floor].toLowerCase()} x${n.cam[0].toFixed(1)} y${n.cam[1].toFixed(1)} z${n.cam[2].toFixed(1)} yaw${yaw.toFixed(2)} pitch${pitch.toFixed(2)} fov${n.fov}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)},'image/png');return hint('Snapshot saved to your downloads. Its name holds the exact spot.')}
-  try{await store.doc('notes/'+id).set(n);hint('Snapshot saved: '+shotName(n)+'. Claude can make the finished picture from it.')}catch{hint('The snapshot didn’t save. Try again.')}}
+let shotT=0,shotLast='';   // the button itself says what happened, and the picture blinks, so nobody has to press twice
+const shotSay=(t,ms)=>{const b=$('shot');b.dataset.w??=b.textContent;b.style.minWidth=b.offsetWidth+'px';b.textContent=t;clearTimeout(shotT);if(ms)shotT=setTimeout(()=>{b.textContent=b.dataset.w},ms)};
+function blink(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#fff;pointer-events:none;z-index:5';document.body.append(d);d.animate([{opacity:.75},{opacity:0}],{duration:420,easing:'ease-out'}).onfinish=()=>d.remove()}
+async function takeShot(){tick(performance.now());const q=cam.getWorldPosition(new T.Vector3()),id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n={kind:'shot',floor,view:view(),cam:[q.x,-q.z,q.y].map(v=>+v.toFixed(3)),fov:cam.fov,aspect:+cam.aspect.toFixed(4),year,season,time:hour(),xmas:!!(season=='winter'&&XM?.on),cars,floodlight:floodOn,at:new Date().toISOString()},same=JSON.stringify({...n,at:0});
+  if(store&&same==shotLast){shotSay('Already saved',2500);return hint('You already have this Snapshot. Move or look somewhere else for a new one.')}
+  blink();shotSay('Saving…',0);if(!store){shotSay('Saved ✓',2500);r.domElement.toBlob(b=>{if(!b)return hint('The picture didn’t save. Try again.');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`house ${shotName(n).replaceAll(',','')} ${FN[floor].toLowerCase()} x${n.cam[0].toFixed(1)} y${n.cam[1].toFixed(1)} z${n.cam[2].toFixed(1)} yaw${yaw.toFixed(2)} pitch${pitch.toFixed(2)} fov${n.fov}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)},'image/png');return hint('Snapshot saved to your downloads. Its name holds the exact spot.')}
+  shotLast=same;try{await store.doc('notes/'+id).set(n);shotSay('Saved ✓',2500);hint('Snapshot saved: '+shotName(n)+'. Claude can make the finished picture from it.')}catch{shotLast='';shotSay('Not saved',3000);hint('The snapshot didn’t save. Try again.')}}
 $('shot').onclick=()=>{takeShot();$('shot').blur()};addEventListener('keydown',e=>{if(e.code=='KeyP'&&!e.ctrlKey&&!e.metaKey&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))takeShot()});
 async function toShot(n){close();start(n.floor);if(year!=n.year)await setYear(n.year);if(season!=n.season)await setSeason(n.season);if(hour()!=n.time)await setTime(n.time);[pos.x,pos.y,yaw,pitch]=n.view;outZ=null;const h=n.cam?n.cam[2]-feet():0;if(h>7.5)setEye(h);else if(EYE>7.5)setEye(4.5)}
 const FN={out:'Outside',first:'First floor',up:'Upstairs',down:'Basement'};
