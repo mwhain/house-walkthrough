@@ -1,6 +1,6 @@
 // Christmas, by the years, from the family's slides, prints and movies. Nothing here is baked in: it goes up over the finished rooms and comes down again.
 import * as T from 'three';
-import{paintBoard}from './santaboard.js?v=b2fcde96';
+import{paintBoard}from './santaboard.js?v=6b3a2832';
 const{PI,sin,cos,max,min,abs,sqrt,hypot,atan2}=Math,mix=(a,b,t)=>a+(b-a)*t;
 export function makeXmas({S,V,env,nightK,dayTint,shine=5}){
   let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647,U=(a,b)=>a+(b-a)*rn(),pick=a=>a[(rn()*a.length)|0];
@@ -194,7 +194,7 @@ export function makeXmas({S,V,env,nightK,dayTint,shine=5}){
   // the bulbs color the bricks and the snow under them, as in the night slide
   const washes=(cs,car)=>{for(let i=0;i<13;i++){const x=-15.4+i*2.57;G.wash.push([[x,-12.93,11.4],[0,-1,0],8.5,cs[i%cs.length],1.0])}for(let i=0;i<7;i++)G.wash.push([[-14+i*4.7,-18.2,3.0-(i%2)*.0],[0,-.35,1],7,cs[(i*2+1)%cs.length],.55]);if(car)for(let i=0;i<5;i++)G.wash.push([[-33+i*3.7,-6.65,7.6+i*.73],[0,-1,0],6,car[i%car.length],.7])};
   const hood=(rib)=>{for(const s of[-1,1])greens([[.4+s*2.55,-13.03,7.5],[.4+s*2.55,-14.03,8.3],[.4+s*2.55,-15.23,9.6],[.4+s*2.6,-16.13,10.1]],.36,{ribbon:rib});greens([[.4-2.6,-16.28,10.1],[.4-1.3,-16.28,11.1],[.4,-16.28,12.2],[.4+1.3,-16.28,11.1],[.4+2.6,-16.28,10.1]],.30,{ribbon:rib})};
-  const post=(gr,lit)=>{const x=-29.5,y=-55.5,z=gr(x,y);greens([[x,y,z+.4],[x,y,z+2],[x,y,z+4],[x,y,z+5.7]],.34,{ribbon:lit?0:'#c4141f',vert:1});if(lit){const P=[];for(let i=0;i<=60;i++){const a=i*.62;P.push([x+.30*cos(a),y+.30*sin(a),z+.5+i/60*5.4])}string(P,.42,C7,{s:.9,g:1.0})}bow(x,y-.38,z+5.6,1.9,'#d0121e')};
+  const post=(gr,lit)=>{const x=-34.2,y=-54.1,z=gr(x,y);greens([[x,y,z+.4],[x,y,z+2],[x,y,z+4],[x,y,z+5.7]],.34,{ribbon:lit?0:'#c4141f',vert:1});if(lit){const P=[];for(let i=0;i<=60;i++){const a=i*.62;P.push([x+.30*cos(a),y+.30*sin(a),z+.5+i/60*5.4])}string(P,.42,C7,{s:.9,g:1.0})}bow(x,y-.38,z+5.6,1.9,'#d0121e')};
   // the light-up Santa on the covered porch, beside the kitchen door
   function porchSanta(x=-16.75,y=-.62){santa(x,y,2.81,-PI/2,1.05)}
   // the wooden Santa on the back wall of the carport: painted boards, no lights

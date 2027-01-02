@@ -18,7 +18,7 @@ function dormer(x,y,z,mat,c){const r=x-c,a=abs(r),s=sign(y),Y=abs(y),o=Y-11.62;l
 // porch front y -6.4, outer edge x -23.1; low wall x -33.75 with four posts. The cars stand in the middle of the bay.
 const run=(b,s)=>v=>{if(v<=b[0])return s[0]+v-b[0];for(let i=1;i<b.length;i++)if(v<=b[i])return s[i-1]+(v-b[i-1])/(b[i]-b[i-1])*(s[i]-s[i-1]);return s[s.length-1]+v-b[b.length-1]},cl=v=>min(1,max(0,v));
 const ZO=x=>12.35+.185714*(x+16),ZN=x=>11.48+.199*(x+15.96),RX=run([-37.4,-36.85,-29.5,-22.05,-16.15],[-34.65,-33.75,-29.1,-22.6,-16.15]),PX=x=>x<-21.1?x-.9:x<-19.9?x-.75*(-19.9-x):x,LY=run([-6.1,-1.2,3.7,8.7,13.6],[-6,-.7,4.65,9.95,10.55]),PY=run([-3.95,5.2,8.05],[-6.4,4.7,7.33]),PB=run([-34.8,-31.9,-27.1,-22.3],[-33.2,-30.5,-27.1,-23.3]);
-const tie=(z,x,X,lo,n=lo)=>{const hi=ZO(x)-.8,t=cl((z-lo)/(hi-lo));return z+(n-lo)*(1-t)+(ZN(X)-ZO(x))*t},PO=[-6.1,-1.2,3.7,8.7,13.6],PN=[-6,-.7,4.65,9.95,9.95];
+const tie=(z,x,X,lo,n=lo)=>{const hi=ZO(x)-.8,t=cl((z-lo)/(hi-lo));return z+(n-lo)*(1-t)+(ZN(X)-ZO(x)+.11)*t},PO=[-6.1,-1.2,3.7,8.7,13.6],PN=[-6,-.7,4.65,9.95,9.95];
 function port(n,m,x,y,z){let X;
   if(n=='fib'){X=RX(x);return[X,y<0?-6.7:12.6,z+ZN(X)-ZO(x)]}
   if(/^car(65|80|88)$/.test(n))return x>-33.6&&x<-26&&y>-6&&y<13?[x+1.45,n=='car65'?y-.8:y,z]:null;
