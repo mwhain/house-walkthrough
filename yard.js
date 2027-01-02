@@ -1,9 +1,9 @@
 // The porch and the yard. Loaded after the house, so the first room opens as fast as before.
-import{outDepth}from './depth.js?v=4ed2c93a';
+import{outDepth}from './depth.js?v=681b85bb';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 export async function makeYard(H){   // H: things shared with the house page
-  const{S,V,bytes,tex,nightMix,dayTint,nightK,env,r,solids}=H,P=await(await fetch('yard.json?v=4ed2c93a')).json();let got=0;const cb=n=>{got+=n;H.progress(Math.min(99,Math.round(got/P.total*100)))};
+  const{S,V,bytes,tex,nightMix,dayTint,nightK,env,r,solids}=H,P=await(await fetch('yard.json?v=681b85bb')).json();let got=0;const cb=n=>{got+=n;H.progress(Math.min(99,Math.round(got/P.total*100)))};
   const F=['yard.glb','ymask.png','ymask2.png','ggrass.jpg','gtar.jpg','gsoil.jpg','gwood.jpg','lblade.png','yground.bin','imp-maple.png','imp-oak.png','imp-pine.png','yground80.bin','imp-brush.png'],B=await Promise.all(F.map(f=>bytes(f,cb)));
   const rep={set:{wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping}},flat={flip:true,set:{colorSpace:T.NoColorSpace,generateMipmaps:false,minFilter:T.LinearFilter}},g=await new GLTFLoader().parseAsync(await B[0].arrayBuffer(),'');
   // Things the slides and the survey put somewhere else: cut them out of the big file, or move them, and bring in the new pieces

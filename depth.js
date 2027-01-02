@@ -30,7 +30,7 @@ function port(n,m,x,y,z){let X;
     if(m=='ytrim'){X=RX(x);const i=Math.round((y+6.2)/(20.6/14)),c=-6.2+i*20.6/14,r=abs(abs(y-c)-.07)<.006;if(r&&(i==2||i==6||i==9||i==13))return[-25,0,9.5];return[X,r?-6.55+1.905*Math.round(i*10/14)+(y>c?.07:-.07):y<0?y-.2:y-2.08,z+ZN(X)-ZO(x)]}   // eleven rafters, not fifteen
     if(low){if(m!='yiron')return[x+3.1,y<0?max(y+.5,-6.04):y-3.5,z];   /* the front end comes up to the middle of the first pole */let k=0;for(let i=1;i<5;i++)if(abs(y-PO[i])<abs(y-PO[k]))k=i;if(k==4)return[-33.75,9.95,5];return[-33.75+(x+36.85)*1.7,(y-PO[k])*1.7+PN[k],tie(z,x,x+3.1,2.4,k?2.4:.55)]}   // 3-inch poles
     if(m=='yterra')return null;
-    if(m=='yhose')return[x-.9,y-.67,z-.77*cl(z/2)];
+    if(m=='yhose')return[x-.9,y-.67,z-.77*cl(z/2)+(z<0&&y>13.3?.13-.15*(y-14.67)-.02*(x+23.1):0)];   // the coil lies on the slope of the drive
     if(m=='yiron'){if(y>12.4){if(x>-19)return[-17.6,12.6,2.5];X=x-.8;return[X,y-.67,tie(z,x,X,3.42,2.65)]}
       if(abs(y-8.2)<.1)return[x-.6,y-.8,tie(z,x,x-.6,.12)];
       X=PX(x);return[X,y<-3.6?y-2.43:x<-21.9?(y<3.36?-6.28+(y+3.85)*.887:y<4.5?y-3.25:y):PY(y),tie(z,x,X,5.6)]}
