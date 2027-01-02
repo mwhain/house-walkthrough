@@ -54,9 +54,6 @@ function casing(m,x,y,z){if(!/^(ymint|ytrim|ysold|yconc)$/.test(m))return null;c
   return fr?[a,sg*(at+o),c]:[sg*(at+o),a,c]}
 const move=(n,m,x,y,z)=>{const q=move0(n,m,x,y,z);return n=='ext'||n=='fw'||n=='fw40'?casing(m,...(q||[x,y,z]))||q:q};
 function move0(n,mat,x,y,z){
-  // the front stoop comes out to the walk and the walk in to the stoop, so the two meet: no step between
-  if((n=='fh'||n=='sd40')&&mat=='yconc'){const L=n=='fh'?[-2.36,3.16]:[-15.46,-11.74];if(z<2.1&&y<-16.9&&x>L[0]&&x<L[1])return[(L[0]+L[1])/2,-15,1];if(y<(n=='fh'?-17:-15.5))return[x,y-(n=='fh'?.65:1.95),z]}
-  if(n=='ext'&&mat=='yconc'&&y<-19.2&&y>-22.5&&x>-22&&x<2.4&&z<4)return[x>1.9?x+1.84:x,y+.45,z+.03];
   if(n=='dor'||n=='paned'){const c=DOR.find(c=>abs(x-c)<3.1);return c!=null&&abs(y)<12.6?dormer(x,y,z,mat,c):null}
   if(PORT.test(n))return port(n,mat,x,y,z);
   if(n=='ext'&&x>-4.6&&x<-2.2&&y>-.7&&y<1.7&&z>19&&/^(ybrick|yconc|yterra)$/.test(mat))return chimney(mat,x,y,z);
@@ -70,7 +67,6 @@ function move0(n,mat,x,y,z){
   if(a>12.9)  {const d=S;return[x,s*(a-d),gable&&near(z,21.4-.6*a,.05)?z+.6*d:z]}
   if(abs(x)<15.3)return null;
   const d=(x<0?west:east)(y);return[x,y+d,gable&&z>12.5&&near(z,21.4-.6*a,.05)?21.4-.6*abs(y+d):z]}
-const SLAB=1.46;   // the top of the walk where it meets the drive
 export function outDepth(T,scene){const M=[];scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;let p=o;while(p.parent&&p.parent!==scene)p=p.parent;M.push([p.name.replace(/\.\d+$/,''),o])});
   {const q=m=>M.find(([n,o])=>n=='pc'&&o.material?.name==m)?.[1],a=q('yblock'),b=q('ybrick');if(a&&b){a.material=b.material;const U=a.geometry.attributes.uv;for(let i=0;i<U.count;i++)U.setXY(i,U.getX(i)/1.2,U.getY(i)/1.2)}}   // the porch stands on brick, not block
   for(const[n,o]of M)if(n=='ext'&&o.material?.name=='ybrick'){   // the foot of the chimney was inside the roof when its light was made: give it the light from just above
@@ -84,8 +80,4 @@ export function outDepth(T,scene){const M=[];scene.traverse(o=>{if(!o.isMesh||!o
       const ix=G.index,seen=new Set();const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),p=new T.Vector3(),put=[];for(let i=0;i<ix.count;i+=3){const t=[ix.getX(i),ix.getX(i+1),ix.getX(i+2)];if(!t.some(k=>N.has(k)&&!seen.has(k)))continue;a.fromBufferAttribute(P,t[0]);b.fromBufferAttribute(P,t[1]).sub(a);c.fromBufferAttribute(P,t[2]).sub(a);const bb=b.dot(b),cc=c.dot(c),bc=b.dot(c),D=bb*cc-bc*bc;if(D<1e-5)continue;const u=t.map(k=>[U.getX(k),U.getY(k)]);
         for(const k of t){const q=N.get(k);if(!q||seen.has(k))continue;seen.add(k);p.set(q[0],q[2],-q[1]).sub(a);const pb=p.dot(b),pc=p.dot(c),v=(pb*cc-pc*bc)/D,w=(pc*bb-pb*bc)/D;put.push([k,u[0][0]+v*(u[1][0]-u[0][0])+w*(u[2][0]-u[0][0]),u[0][1]+v*(u[1][1]-u[0][1])+w*(u[2][1]-u[0][1])])}}
       for(const[k,x,y]of put)U.setXY(k,x,y);U.needsUpdate=true}
-    for(const[i,q]of N)P.setXYZ(i,q[0],q[2],-q[1]);P.needsUpdate=true;G.computeBoundingBox();G.computeBoundingSphere()}
-  // one more slab, so the front walk reaches the drive: the same as the first one, four feet farther on
-  for(const[n,o]of M){if(n!='ext'||o.material?.name!='yconc')continue;const G=o.geometry,P=G.attributes.position,I=G.index,q=[],ok=i=>P.getX(i)<-17.7&&P.getX(i)>-22&&-P.getZ(i)>-22&&-P.getZ(i)<-18.8&&P.getY(i)<3;for(let i=0;i<I.count;i+=3){const t=[I.getX(i),I.getX(i+1),I.getX(i+2)];if(t.every(ok))q.push(...t)}if(!q.length)continue;
-    const top=(a,b)=>{let z=-9;for(const i of q)if(P.getX(i)>a&&P.getX(i)<b)z=max(z,P.getY(i));return z},z0=top(-22,-21.6),z1=top(-18,-17.7),e=SLAB-z0,N=P.count;for(const k in G.attributes){const A=G.attributes[k],c=A.itemSize,F=new Float32Array((A.count+q.length)*c);for(let i=0;i<A.count;i++)for(let j=0;j<c;j++)F[i*c+j]=A.getComponent(i,j);q.forEach((i,m)=>{for(let j=0;j<c;j++)F[(A.count+m)*c+j]=A.getComponent(i,j);if(k=='position'){const t=(P.getX(i)+21.8)/4;F[(A.count+m)*c]=P.getX(i)-3.98;F[(A.count+m)*c+1]=P.getY(i)-(z0+(z1-z0)*t)+SLAB+(z0-SLAB)*t}});G.setAttribute(k,new T.BufferAttribute(F,c))}
-    G.setIndex([...Array.from(I.array),...q.map((_,m)=>N+m)]);G.computeBoundingBox();G.computeBoundingSphere()}}
+    for(const[i,q]of N)P.setXYZ(i,q[0],q[2],-q[1]);P.needsUpdate=true;G.computeBoundingBox();G.computeBoundingSphere()}}
