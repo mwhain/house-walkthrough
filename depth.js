@@ -23,11 +23,12 @@ function port(n,m,x,y,z){let X;
   if(n=='fib'){X=RX(x);return[X,y<0?-6.7:12.6,z+ZN(X)-ZO(x)]}
   if(/^car(65|80|88)$/.test(n))return x>-33.6&&x<-26&&y>-6&&y<13?[x+1.45,n=='car65'?y-.8:y,z]:null;
   if(n=='pic')return[x+1.4,y,z];
-  if(n=='f80')return x>-19.5&&x<-15.8&&y>3.3&&y<5.6?[x,y-.55,z]:null;   // the iron chair, off the edge of the porch floor
+  if(n=='f80'||n=='k75'){if(x<-19.35&&x>-23.2&&y>.7&&y<4.6){const[cx,cy,t]=n=='f80'?[-20.75,2.75,-.436]:[-20.6,2.6,-.489],c=Math.cos(t),s=Math.sin(t);return[-21.25+(x-cx)*c-(y-cy)*s,-3.6+(x-cx)*s+(y-cy)*c,z]}   // the lawn chair, out of the way of the steps
+    return n=='f80'&&x>-19.5&&x<-15.8&&y>3.3&&y<5.6?[x,y-.55,z]:null}   // the iron chair, off the edge of the porch floor
   if(x>-15.85||y>17||x<-38)return null;const low=x<-36;
-  if(n=='ironp'||n=='pc'){
+  if(n=='ironp'||n=='irong'||n=='pc'){
     if(m=='ytrim'){X=RX(x);const i=Math.round((y+6.2)/(20.6/14)),c=-6.2+i*20.6/14,r=abs(abs(y-c)-.07)<.006;if(r&&(i==2||i==6||i==9||i==13))return[-25,0,9.5];return[X,r?-6.55+1.905*Math.round(i*10/14)+(y>c?.07:-.07):y<0?y-.2:y-2.08,z+ZN(X)-ZO(x)]}   // eleven rafters, not fifteen
-    if(low){if(m!='yiron')return[x+3.1,y<0?y+1.05:y-3.5,z];let k=0;for(let i=1;i<5;i++)if(abs(y-PO[i])<abs(y-PO[k]))k=i;if(k==4)return[-33.75,9.95,5];return[x+3.1,y-PO[k]+PN[k],tie(z,x,x+3.1,2.4,k?2.4:.55)]}
+    if(low){if(m!='yiron')return[x+3.1,y<0?max(y+.5,-6.04):y-3.5,z];   /* the front end comes up to the middle of the first pole */let k=0;for(let i=1;i<5;i++)if(abs(y-PO[i])<abs(y-PO[k]))k=i;if(k==4)return[-33.75,9.95,5];return[-33.75+(x+36.85)*1.7,(y-PO[k])*1.7+PN[k],tie(z,x,x+3.1,2.4,k?2.4:.55)]}   // 3-inch poles
     if(m=='yterra')return null;
     if(m=='yhose')return[x-.9,y-.67,z-.77*cl(z/2)];
     if(m=='yiron'){if(y>12.4){if(x>-19)return[-17.6,12.6,2.5];X=x-.8;return[X,y-.67,tie(z,x,X,3.42,2.65)]}
@@ -40,11 +41,22 @@ function port(n,m,x,y,z){let X;
   if(low)return[x+3.1,LY(y),z];                                       // flowers and their boxes, on the low wall and on the back wall of the porch
   if(y>12.3&&z>3)return[PX(x),y-.67,z-.77];
   return y>5.2?[x,y-.67*cl((y-5.2)/7.3),z]:null}
-const PORT=/^(pc|ironp|fib|wpn|pot|pic|f80|car65|car80|car88|vgp_lannual)$/;
+const PORT=/^(pc|ironp|irong|fib|wpn|pot|pic|f80|k75|car65|car80|car88|vgp_lannual)$/;
 // The chimney comes up through the back slope, 16 inches wide, and ends less than a foot above the ridge
 const chimney=(m,x,y,z)=>{const k=m=='ybrick'?[.744,.778]:m=='yconc'?[.62,.647]:[.644,.644];return[-2.87+(x+3.4)*k[0],5.65+(y-.5)*k[1],m=='ybrick'?(z<21?17.5:22.75):m=='yconc'?(z<24.3?22.75:22.84):z<24.8?22.84:23.45]};
 const FRONT=/^(fh|sd40|tre|dfront|df40|mb50)$/,BACK=/^(dback|hood|lt65|sglass|sun|vgv_lsmall|xst_\w+|lampa|lampb|tre)$/,SIDE=/^(p50|gnp)$/,BODY=/^(ext|shut|fw|fw40|pane|rf40)$/;
-function move(n,mat,x,y,z){
+// Second round of notes, Jan 1: around each window a wide flat casing that fills the hole in the brick, a sill under it, and the upright bricks above just as wide and flush with the wall (pictures of 1965, 1990 and 2014)
+const WIN={F:[[-9.455,-4.025,5.8,9.86],[6.455,11.885,5.8,9.86]],B:[[-11.76,-7.04,6.53,9.93],[-1.3,1.3,6.5,9.93],[8.35,10.95,5.8,9.86],[-6.66,-4.12,1.22,2.67]],N:[[6.08,8.68,5.8,9.86],[-6.35,-4.05,.7,2],[-1.3,1.3,14.28,18.34]],E:[[-8.67,-6.07,5.8,9.86],[6.32,8.92,5.8,9.86],[6.44,9.02,1.33,2.74],[-8.74,-6.14,1.24,2.67],[-1.3,1.3,14.28,18.34]]};
+function casing(m,x,y,z){if(!/^(ymint|ytrim|ysold|yconc)$/.test(m))return null;const fb=abs(y)>12.3&&abs(y)<13.3,k=fb&&abs(x)<15.6?(y<0?'F':'B'):abs(abs(x)-15.97)<.45?(x<0?'N':'E'):null;if(!k)return null;const fr=k=='F'||k=='B',sg=fr?sign(y):sign(x),at=fr?12.8:15.97;let a=fr?x:y,o=(fr?abs(y):abs(x))-at,c=z;const W=WIN[k].find(w=>a>w[0]-.55&&a<w[1]+.55&&z>w[2]-.6&&z<w[3]+1);if(!W)return null;const[l,r,b,t]=W,ins=a>l-.1&&a<r+.1&&z>b-.1&&z<t+.1;
+  if(m=='ysold'){if(z<t-.1||a<l-.42||a>r+.42)return null;a=a<(l+r)/2?l-.14:r+.14;c=z<t+.4?t+.02:t+.80;if(o>-.02)o=.012}
+  else if(m=='yconc'){if(z>b+.06||o<-.2)return null;a=a<l-.25?a+.16:a>r+.25?a-.16:a;if(z<b-.28)c=z-.14;if(o>.1)o-=.07}
+  else{if(!ins||o>.02||o<-.3)return null;const q=(l+r)/2,d=abs(a-q);a=abs(a-l)<.09?l-.14:abs(a-r)<.09?r+.14:a<l+.27?l+.20:a>r-.27?r-.20:r-l>4&&d<.3?q+sign(a-q)*.20:a;c=abs(z-t)<.08?t+.07:z>t-.27?t-.19:abs(z-b)<.05?b-.03:c;if(o>-.1)o=.045}
+  return fr?[a,sg*(at+o),c]:[sg*(at+o),a,c]}
+const move=(n,m,x,y,z)=>{const q=move0(n,m,x,y,z);return n=='ext'||n=='fw'||n=='fw40'?casing(m,...(q||[x,y,z]))||q:q};
+function move0(n,mat,x,y,z){
+  // the front stoop comes out to the walk and the walk in to the stoop, so the two meet: no step between
+  if((n=='fh'||n=='sd40')&&mat=='yconc'){const L=n=='fh'?[-2.36,3.16]:[-15.46,-11.74];if(z<2.1&&y<-16.9&&x>L[0]&&x<L[1])return[(L[0]+L[1])/2,-15,1];if(y<(n=='fh'?-17:-15.5))return[x,y-(n=='fh'?.65:1.95),z]}
+  if(n=='ext'&&mat=='yconc'&&y<-19.2&&y>-22.5&&x>-22&&x<2.4&&z<4)return[x>1.9?x+1.84:x,y+.45,z+.03];
   if(n=='dor'||n=='paned'){const c=DOR.find(c=>abs(x-c)<3.1);return c!=null&&abs(y)<12.6?dormer(x,y,z,mat,c):null}
   if(PORT.test(n))return port(n,mat,x,y,z);
   if(n=='ext'&&x>-4.6&&x<-2.2&&y>-.7&&y<1.7&&z>19&&/^(ybrick|yconc|yterra)$/.test(mat))return chimney(mat,x,y,z);
@@ -58,6 +70,7 @@ function move(n,mat,x,y,z){
   if(a>12.9)  {const d=S;return[x,s*(a-d),gable&&near(z,21.4-.6*a,.05)?z+.6*d:z]}
   if(abs(x)<15.3)return null;
   const d=(x<0?west:east)(y);return[x,y+d,gable&&z>12.5&&near(z,21.4-.6*a,.05)?21.4-.6*abs(y+d):z]}
+const SLAB=1.46;   // the top of the walk where it meets the drive
 export function outDepth(T,scene){const M=[];scene.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;let p=o;while(p.parent&&p.parent!==scene)p=p.parent;M.push([p.name.replace(/\.\d+$/,''),o])});
   {const q=m=>M.find(([n,o])=>n=='pc'&&o.material?.name==m)?.[1],a=q('yblock'),b=q('ybrick');if(a&&b){a.material=b.material;const U=a.geometry.attributes.uv;for(let i=0;i<U.count;i++)U.setXY(i,U.getX(i)/1.2,U.getY(i)/1.2)}}   // the porch stands on brick, not block
   for(const[n,o]of M)if(n=='ext'&&o.material?.name=='ybrick'){   // the foot of the chimney was inside the roof when its light was made: give it the light from just above
@@ -71,4 +84,8 @@ export function outDepth(T,scene){const M=[];scene.traverse(o=>{if(!o.isMesh||!o
       const ix=G.index,seen=new Set();const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),p=new T.Vector3(),put=[];for(let i=0;i<ix.count;i+=3){const t=[ix.getX(i),ix.getX(i+1),ix.getX(i+2)];if(!t.some(k=>N.has(k)&&!seen.has(k)))continue;a.fromBufferAttribute(P,t[0]);b.fromBufferAttribute(P,t[1]).sub(a);c.fromBufferAttribute(P,t[2]).sub(a);const bb=b.dot(b),cc=c.dot(c),bc=b.dot(c),D=bb*cc-bc*bc;if(D<1e-5)continue;const u=t.map(k=>[U.getX(k),U.getY(k)]);
         for(const k of t){const q=N.get(k);if(!q||seen.has(k))continue;seen.add(k);p.set(q[0],q[2],-q[1]).sub(a);const pb=p.dot(b),pc=p.dot(c),v=(pb*cc-pc*bc)/D,w=(pc*bb-pb*bc)/D;put.push([k,u[0][0]+v*(u[1][0]-u[0][0])+w*(u[2][0]-u[0][0]),u[0][1]+v*(u[1][1]-u[0][1])+w*(u[2][1]-u[0][1])])}}
       for(const[k,x,y]of put)U.setXY(k,x,y);U.needsUpdate=true}
-    for(const[i,q]of N)P.setXYZ(i,q[0],q[2],-q[1]);P.needsUpdate=true;G.computeBoundingBox();G.computeBoundingSphere()}}
+    for(const[i,q]of N)P.setXYZ(i,q[0],q[2],-q[1]);P.needsUpdate=true;G.computeBoundingBox();G.computeBoundingSphere()}
+  // one more slab, so the front walk reaches the drive: the same as the first one, four feet farther on
+  for(const[n,o]of M){if(n!='ext'||o.material?.name!='yconc')continue;const G=o.geometry,P=G.attributes.position,I=G.index,q=[],ok=i=>P.getX(i)<-17.7&&P.getX(i)>-22&&-P.getZ(i)>-22&&-P.getZ(i)<-18.8&&P.getY(i)<3;for(let i=0;i<I.count;i+=3){const t=[I.getX(i),I.getX(i+1),I.getX(i+2)];if(t.every(ok))q.push(...t)}if(!q.length)continue;
+    const top=(a,b)=>{let z=-9;for(const i of q)if(P.getX(i)>a&&P.getX(i)<b)z=max(z,P.getY(i));return z},z0=top(-22,-21.6),z1=top(-18,-17.7),e=SLAB-z0,N=P.count;for(const k in G.attributes){const A=G.attributes[k],c=A.itemSize,F=new Float32Array((A.count+q.length)*c);for(let i=0;i<A.count;i++)for(let j=0;j<c;j++)F[i*c+j]=A.getComponent(i,j);q.forEach((i,m)=>{for(let j=0;j<c;j++)F[(A.count+m)*c+j]=A.getComponent(i,j);if(k=='position'){const t=(P.getX(i)+21.8)/4;F[(A.count+m)*c]=P.getX(i)-3.98;F[(A.count+m)*c+1]=P.getY(i)-(z0+(z1-z0)*t)+SLAB+(z0-SLAB)*t}});G.setAttribute(k,new T.BufferAttribute(F,c))}
+    G.setIndex([...Array.from(I.array),...q.map((_,m)=>N+m)]);G.computeBoundingBox();G.computeBoundingSphere()}}
